@@ -626,39 +626,34 @@ a:focus-visible {
   font-size: 11px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--yellow);
+  color: #d4b46a;
   margin-bottom: 0.85rem;
 }
 
 .mag-stroked-headline {
   font-family: var(--font-archivo), sans-serif;
-  font-size: clamp(3rem, 7.6vw, 7.8rem);
-  line-height: 0.9;
+  font-size: clamp(2rem, 7.2vw, 7.6rem);
+  line-height: 0.92;
   letter-spacing: -0.02em;
   text-transform: uppercase;
+  overflow-wrap: break-word;
   will-change: transform;
 }
 
 .mag-word-stroke {
+  display: inline-block;
   color: transparent;
-  -webkit-text-stroke: 1.5px var(--cream);
-  margin-right: 0.28em;
+  -webkit-text-stroke: 1.35px rgba(213, 209, 199, 0.68);
+  margin-right: 0.26em;
 }
 
 .mag-word-solid {
+  display: inline-block;
   color: var(--cream);
 }
 
-.mag-letter-green {
-  color: var(--neon-green);
-}
-
-.mag-letter-yellow {
-  color: var(--yellow);
-}
-
-.mag-letter-pink {
-  color: var(--neon-pink);
+.mag-accent-dot {
+  color: #d4b46a;
 }
 
 /* EXACT MAG28 .service-stack STICKY FOLDER SHEETS */
@@ -998,7 +993,8 @@ a:focus-visible {
 }
 
 .portal-inner-content {
-  width: min(88vw, 1220px);
+  width: 100%;
+  max-width: 1220px;
   margin: 0 auto;
 }
 
@@ -1578,7 +1574,7 @@ a:focus-visible {
 }
 
 /* ==========================================================================
-   RESPONSIVE ADAPTATIONS
+   RESPONSIVE ADAPTATIONS (MOBILE-FIRST SAFETY, DESKTOP UNTOUCHED)
    ========================================================================== */
 @media (max-width: 960px) {
   .hud-rail-left,
@@ -1592,21 +1588,102 @@ a:focus-visible {
     grid-template-columns: 1fr;
   }
   .nu-statement-line.offset-1,
-  .nu-statement-line.offset-2 {
+  .nu-statement-line.offset-2,
+  .nu-statement-line.offset-3 {
     margin-left: 0;
   }
+  /* Prevent sticky overflow clipping & blank white screens on mobile in #portal */
+  .zoom-portal-track {
+    min-height: auto;
+    padding: 3.5rem 0.85rem 2.5rem;
+  }
+  .zoom-portal-sticky {
+    position: static;
+    min-height: auto;
+    padding: 0;
+    overflow: visible;
+  }
   .zoom-portal-window {
-    width: 96vw !important;
-    min-height: 92svh !important;
+    width: 100% !important;
+    min-height: auto !important;
+    padding: 2rem 1.35rem;
+    overflow: visible;
+  }
+  .portal-line-top,
+  .portal-line-bottom {
+    transform: none !important;
+    margin-left: 0;
+  }
+  .portal-headline-wrap {
+    font-size: clamp(1.75rem, 7.6vw, 2.8rem);
+    overflow-wrap: break-word;
+  }
+  .portal-handwriting {
+    display: block;
+    width: 100%;
+    margin-left: 0;
+    margin-top: 0.25rem;
+    clip-path: none !important;
+  }
+  .portal-stories-grid,
+  .portal-signature {
+    opacity: 1 !important;
+    transform: none !important;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 680px) {
   .hud-top-bar .hud-hide-sm {
     display: none;
   }
+  .mag-dossiers-section {
+    padding-bottom: 2.5rem;
+  }
+  .service-stack {
+    width: 94vw;
+    padding-bottom: 1rem;
+  }
   .service-card {
-    min-height: 360px;
+    top: calc(52px + var(--file-index, 0) * 28px) !important;
+    min-height: 350px;
+    padding: 1.75rem 1.2rem;
+    gap: 1.25rem;
+  }
+  .service-card h3.scroll-soften {
+    font-size: clamp(1.75rem, 8vw, 2.4rem);
+    overflow-wrap: break-word;
+  }
+  .service-card p.scroll-soften {
+    font-size: 0.93rem;
+  }
+  .nu-wheel-btn {
+    font-size: clamp(1.12rem, 5vw, 1.6rem);
+    padding: 0.18em 0.15em;
+    word-break: break-word;
+  }
+  .nu-wheel-focus-badge {
+    display: table;
+    margin: 0.35rem auto 0.5rem;
+  }
+  .nu-giant-email-txt {
+    font-size: clamp(1.25rem, 6.2vw, 1.8rem);
+    word-break: break-all;
+  }
+  .walker-robot-root {
+    width: 78px;
+  }
+  .walker-svg-box {
+    width: 66px;
+    height: 72px;
+  }
+  .walker-svg-box svg {
+    width: 66px;
+    height: 72px;
+  }
+  .walker-thought {
+    width: min(230px, 72vw);
+    font-size: 0.73rem;
+    padding: 0.55rem 0.75rem;
   }
 }
 

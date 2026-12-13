@@ -16,8 +16,8 @@ interface Point {
   y: number;
 }
 
-const WIDGET_W = 96;
-const WIDGET_H = 114;
+const WIDGET_W = 92;
+const WIDGET_H = 110;
 
 export default function WalkingRobotCompanion({
   copy,
@@ -44,6 +44,12 @@ export default function WalkingRobotCompanion({
   const scrollBiasYRef = useRef<number>(0);
   const lookDirRef = useRef<Point>({ x: 0, y: 0 });
 
+  // Live screen-reading state: what element on screen W-01 is looking at & reading
+  const lastReadTopicRef = useRef<string>('');
+  const readingTargetPointRef = useRef<Point | null>(null);
+  const readingEyesUntilRef = useRef<number>(0);
+  const pendingThoughtRef = useRef<string | null>(null);
+
   const dragRef = useRef<{
     active: boolean;
     pointerId: number;
@@ -59,15 +65,17 @@ export default function WalkingRobotCompanion({
 
   const [mounted, setMounted] = useState(false);
   const [isWalking, setIsWalking] = useState(false);
+  const [isReading, setIsReading] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [isHappy, setIsHappy] = useState(false);
   const [bubble, setBubble] = useState<string | null>(null);
   const [bubbleSide, setBubbleSide] = useState<'left' | 'right'>('left');
   const [consoleText, setConsoleText] = useState(copy.thoughts.welcome);
-  const [meters, setMeters] = useState({ energy: 94, context: 96, curiosity: 91 });
+  const [meters, setMeters] = useState({ energy: 94, context: 96, curiosity: 92 });
 
   const bubbleTimerRef = useRef<number | null>(null);
+  const readingBadgeTimerRef = useRef<number | null>(null);
 
   const resetLegPose = useCallback(() => {
     legLeftRef.current?.setAttribute('transform', 'translate(0, 0)');
@@ -75,6 +83,36 @@ export default function WalkingRobotCompanion({
     chassisRef.current?.setAttribute('transform', 'translate(0, 0) rotate(0 68 62)');
     shadowRef.current?.setAttribute('rx', '25');
   }, []);
+
+  const showThought = useCallback(
+    (msg: string, duration = 5600, markAsReading = false) => {
+      if (isOpen || isBlocked) return;
+      if (walkFlagRef.current || dragRef.current?.active) {
+        pendingThoughtRef.current = msg;
+        return;
+      }
+      const vw = window.innerWidth || 1280;
+      setBubbleSide(posX.get() > vw * 0.46 ? 'left' : 'right');
+      setBubble(msg);
+      setConsoleText(msg);
+
+      if (markAsReading) {
+        setIsReading(true);
+        if (readingBadgeTimerRef.current) {
+          window.clearTimeout(readingBadgeTimerRef.current);
+        }
+        readingBadgeTimerRef.current = window.setTimeout(() => {
+          setIsReading(false);
+        }, duration);
+      }
+
+      if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
+      bubbleTimerRef.current = window.setTimeout(() => {
+        setBubble(null);
+      }, duration);
+    },
+    [isBlocked, isOpen, posX]
+  );
 
   const stopCurrentWalk = useCallback(() => {
     if (walkAnimRef.current !== null) {
@@ -84,28 +122,22 @@ export default function WalkingRobotCompanion({
     walkFlagRef.current = false;
     setIsWalking(false);
     resetLegPose();
-  }, [resetLegPose]);
 
-  const showThought = useCallback(
-    (msg: string, duration = 5200) => {
-      if (walkFlagRef.current || dragRef.current?.active || isOpen || isBlocked) return;
-      const vw = window.innerWidth || 1280;
-      setBubbleSide(posX.get() > vw * 0.48 ? 'left' : 'right');
-      setBubble(msg);
-      if (bubbleTimerRef.current) window.clearTimeout(bubbleTimerRef.current);
-      bubbleTimerRef.current = window.setTimeout(() => {
-        setBubble(null);
-      }, duration);
-    },
-    [isBlocked, isOpen, posX]
-  );
+    if (pendingThoughtRef.current) {
+      const queued = pendingThoughtRef.current;
+      pendingThoughtRef.current = null;
+      window.setTimeout(() => {
+        showThought(queued, 5400, true);
+      }, 80);
+    }
+  }, [resetLegPose, showThought]);
 
   // Initial placement on client mount
   useEffect(() => {
-    const vw = window.innerWidth || 1280;
+    const vw = document.documentElement.clientWidth || window.innerWidth || 1280;
     const vh = window.innerHeight || 800;
-    const initX = Math.max(24, vw - 148);
-    const initY = Math.max(70, vh - 178);
+    const initX = Math.max(16, vw - (vw <= 680 ? 104 : 142));
+    const initY = Math.max(70, vh - (vw <= 680 ? 138 : 174));
     posX.set(initX);
     posY.set(initY);
     recentSpotsRef.current = [{ x: initX, y: initY }];
@@ -113,7 +145,7 @@ export default function WalkingRobotCompanion({
     setMounted(true);
 
     const welcomeTimer = window.setTimeout(() => {
-      showThought(copy.thoughts.welcome, 4800);
+      showThought(copy.thoughts.welcome, 4800, false);
     }, 1500);
 
     return () => window.clearTimeout(welcomeTimer);
@@ -122,113 +154,133 @@ export default function WalkingRobotCompanion({
   // Sync language change
   useEffect(() => {
     setConsoleText(copy.thoughts.welcome);
+    lastReadTopicRef.current = '';
   }, [copy.thoughts.welcome]);
 
-  // External section thoughts when paused
+  // External hover/section thoughts (e.g. hovering optical wheel items!)
   useEffect(() => {
     if (!externalThought || !mountedRef.current) return;
-    setConsoleText(externalThought);
-    if (!walkFlagRef.current && !isOpen) {
-      showThought(externalThought, 4600);
-    }
-  }, [externalThought, isOpen, showThought]);
+    showThought(externalThought, 5200, true);
+  }, [externalThought, showThought]);
 
-  // Obstacle-aware whitespace waypoint selector (inspired by Lucas Vaz's "Nó" roamer)
-  const pickWhitespaceWaypoint = useCallback((): Point | null => {
-    const vw = window.innerWidth;
-    const vh = window.innerHeight;
-    if (vw < 360 || vh < 360) return null;
+  // Obstacle-aware whitespace waypoint selector (optionally biased near an element being read!)
+  const pickWhitespaceWaypoint = useCallback(
+    (nearRect?: DOMRect | null): Point | null => {
+      const vw = document.documentElement.clientWidth || window.innerWidth;
+      const vh = window.innerHeight;
+      if (vw < 300 || vh < 360) return null;
 
-    const minX = 28;
-    const maxX = Math.max(minX + 20, vw - WIDGET_W - 28);
-    const minY = 66;
-    const maxY = Math.max(minY + 20, vh - WIDGET_H - 44);
+      const isMobile = vw <= 680;
+      const minX = isMobile ? 16 : 28;
+      const maxX = Math.max(minX + 16, vw - WIDGET_W - (isMobile ? 16 : 28));
+      const minY = 64;
+      const maxY = Math.max(minY + 20, vh - WIDGET_H - 44);
 
-    // Collect visible obstacle bounding boxes
-    const obstacleEls = document.querySelectorAll(
-      '[data-robot-avoid="true"], .nu-btn, .service-open, .nu-floating-preview'
-    );
-    const obstacles: DOMRect[] = [];
-    obstacleEls.forEach((el) => {
-      const r = el.getBoundingClientRect();
-      if (r.bottom > 0 && r.top < vh && r.width > 10 && r.height > 10) {
-        obstacles.push(r);
-      }
-    });
+      const obstacleEls = document.querySelectorAll(
+        '[data-robot-avoid="true"], .nu-btn, .service-open, .nu-floating-preview'
+      );
+      const obstacles: DOMRect[] = [];
+      obstacleEls.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.bottom > 0 && r.top < vh && r.width > 10 && r.height > 10) {
+          obstacles.push(r);
+        }
+      });
 
-    const curX = posX.get();
-    const curY = posY.get();
+      const curX = posX.get();
+      const curY = posY.get();
 
-    let bestPoint: Point | null = null;
-    let bestScore = -Infinity;
+      let bestPoint: Point | null = null;
+      let bestScore = -Infinity;
 
-    for (let i = 0; i < 44; i++) {
-      const cx = minX + Math.random() * (maxX - minX);
-      const cy = minY + Math.random() * (maxY - minY);
-      const dist = Math.hypot(cx - curX, cy - curY);
+      for (let i = 0; i < 42; i++) {
+        // On narrow mobile screens, favor side gutters & bottom/top breathing room so text stays clean
+        const cx = isMobile
+          ? i % 2 === 0
+            ? maxX - Math.random() * 28
+            : minX + Math.random() * 28
+          : minX + Math.random() * (maxX - minX);
+        const cy = minY + Math.random() * (maxY - minY);
+        const dist = Math.hypot(cx - curX, cy - curY);
 
-      // Must be a real noticeable walk across the screen (not a tiny twitch!)
-      if (dist < 135 || dist > 620) continue;
+        if (dist < (isMobile ? 70 : 125) || dist > 600) continue;
 
-      let overlaps = 0;
-      const pad = 16;
-      for (let j = 0; j < obstacles.length; j++) {
-        const ob = obstacles[j];
-        const hit =
-          cx + WIDGET_W + pad > ob.left &&
-          cx - pad < ob.right &&
-          cy + WIDGET_H + pad > ob.top &&
-          cy - pad < ob.bottom;
-        if (hit) overlaps++;
-      }
+        let overlaps = 0;
+        const pad = isMobile ? 8 : 16;
+        for (let j = 0; j < obstacles.length; j++) {
+          const ob = obstacles[j];
+          const hit =
+            cx + WIDGET_W + pad > ob.left &&
+            cx - pad < ob.right &&
+            cy + WIDGET_H + pad > ob.top &&
+            cy - pad < ob.bottom;
+          if (hit) overlaps++;
+        }
 
-      // Score open whitespace + novelty + scroll curiosity bias
-      let score = overlaps === 0 ? 85 : -overlaps * 45;
+        let score = overlaps === 0 ? 85 : -overlaps * 45;
 
-      // Prefer breathing room away from extreme screen center text
-      const edgeAffinity = Math.abs(cx - vw * 0.5) / (vw * 0.5);
-      score += edgeAffinity * 18;
+        // If W-01 is walking to read a specific block on screen, bias vertical alignment near that block!
+        if (nearRect) {
+          const targetY = Math.max(minY, Math.min(maxY, nearRect.top + nearRect.height * 0.45));
+          const vertDiff = Math.abs(cy - targetY);
+          score += Math.max(0, 38 - vertDiff * 0.14);
+        }
 
-      // Penalize recently visited spots so W-01 explores the whole viewport
-      for (const prev of recentSpotsRef.current) {
-        const dPrev = Math.hypot(cx - prev.x, cy - prev.y);
-        if (dPrev < 160) score -= 28;
-      }
+        const edgeAffinity = Math.abs(cx - vw * 0.5) / (vw * 0.5);
+        score += edgeAffinity * 20;
 
-      // Bias toward scroll direction
-      if (scrollBiasYRef.current !== 0) {
-        const dy = cy - curY;
-        if (Math.sign(dy) === Math.sign(scrollBiasYRef.current)) {
-          score += 14;
+        for (const prev of recentSpotsRef.current) {
+          const dPrev = Math.hypot(cx - prev.x, cy - prev.y);
+          if (dPrev < 140) score -= 24;
+        }
+
+        if (scrollBiasYRef.current !== 0) {
+          const dy = cy - curY;
+          if (Math.sign(dy) === Math.sign(scrollBiasYRef.current)) {
+            score += 12;
+          }
+        }
+
+        score += Math.random() * 14;
+
+        if (score > bestScore) {
+          bestScore = score;
+          bestPoint = { x: cx, y: cy };
         }
       }
 
-      score += Math.random() * 16;
-
-      if (score > bestScore) {
-        bestScore = score;
-        bestPoint = { x: cx, y: cy };
-      }
-    }
-
-    return bestPoint;
-  }, [posX, posY]);
+      return bestPoint;
+    },
+    [posX, posY]
+  );
 
   // Execute smoothstep walk with articulated SVG leg cycle & chassis bob
   const startWalkTo = useCallback(
-    (target: Point) => {
-      stopCurrentWalk();
+    (target: Point, arrivalThought?: string | null) => {
+      if (walkAnimRef.current !== null) {
+        window.cancelAnimationFrame(walkAnimRef.current);
+        walkAnimRef.current = null;
+      }
       setBubble(null);
+      if (arrivalThought) {
+        pendingThoughtRef.current = arrivalThought;
+      }
 
       const startX = posX.get();
       const startY = posY.get();
       const dx = target.x - startX;
       const dy = target.y - startY;
       const dist = Math.hypot(dx, dy);
-      if (dist < 24) return;
+      if (dist < 22) {
+        if (pendingThoughtRef.current) {
+          const q = pendingThoughtRef.current;
+          pendingThoughtRef.current = null;
+          showThought(q, 5400, true);
+        }
+        return;
+      }
 
-      // Duration ~118 px/s clamped to [1.65s .. 4.1s]
-      const duration = Math.max(1650, Math.min(4100, (dist / 118) * 1000));
+      const duration = Math.max(1450, Math.min(3700, (dist / 128) * 1000));
       const startTime = performance.now();
       const dirSign = dx >= 0 ? 1 : -1;
 
@@ -254,14 +306,12 @@ export default function WalkingRobotCompanion({
         }
 
         const rawT = Math.max(0, Math.min(1, (now - startTime) / duration));
-        // Smoothstep trajectory (exact Lucas Vaz "Nó" curve: t*t*(3 - 2*t))
         const smoothT = rawT * rawT * (3 - 2 * rawT);
 
         posX.set(startX + dx * smoothT);
         posY.set(startY + dy * smoothT);
 
-        // Articulated mechanical walk cycle (2.6 steps per second)
-        const stride = Math.sin(((now - startTime) / 1000) * Math.PI * 5.4);
+        const stride = Math.sin(((now - startTime) / 1000) * Math.PI * 5.6);
         const legLiftL = Math.max(-5, Math.min(5, stride * 4.6));
         const legLiftR = Math.max(-5, Math.min(5, -stride * 4.6));
         const bobY = -Math.abs(stride) * 3.4;
@@ -293,49 +343,117 @@ export default function WalkingRobotCompanion({
           ];
           lookDirRef.current = { x: 0, y: 0 };
           stopCurrentWalk();
-
-          // Occasional ambient thought upon arriving at a new spot
-          if (Math.random() < 0.34) {
-            const pool = [copy.thoughts.walking1, copy.thoughts.walking2];
-            showThought(pool[Math.floor(Math.random() * pool.length)], 4300);
-          }
         }
       };
 
       walkAnimRef.current = window.requestAnimationFrame(stepFrame);
     },
-    [
-      copy.thoughts.walking1,
-      copy.thoughts.walking2,
-      isBlocked,
-      isOpen,
-      posX,
-      posY,
-      showThought,
-      stopCurrentWalk,
-    ]
+    [isBlocked, isOpen, posX, posY, showThought, stopCurrentWalk]
   );
 
-  // Autonomous roaming scheduler + scroll curiosity response
+  // LIVE SCREEN READER: as user scrolls down the site, W-01 reads whichever [data-robot-read] block is passing on screen!
   useEffect(() => {
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
-
+    let debounceTimer: number | null = null;
     let lastScrollY = window.scrollY;
+
+    const inspectVisibleScreenContent = () => {
+      if (
+        document.hidden ||
+        isOpen ||
+        isBlocked ||
+        dragRef.current?.active
+      ) {
+        return;
+      }
+
+      const vh = window.innerHeight || 800;
+      const readingFocusY = vh * 0.38;
+      const candidates = document.querySelectorAll<HTMLElement>('[data-robot-read]');
+
+      let bestEl: HTMLElement | null = null;
+      let bestDist = Infinity;
+
+      candidates.forEach((el) => {
+        const text = el.getAttribute('data-robot-read');
+        if (!text) return;
+        const r = el.getBoundingClientRect();
+        // Element must actually be visible inside the viewport
+        if (r.bottom < 80 || r.top > vh - 80 || r.height < 16) return;
+        // For stacked sticky dossiers, prefer the highest-index visible sheet near reading band
+        const center = Math.max(r.top, Math.min(r.bottom, readingFocusY));
+        const dist = Math.abs(center - readingFocusY) + Math.abs(r.top - readingFocusY) * 0.35;
+        if (dist <= bestDist) {
+          bestDist = dist;
+          bestEl = el;
+        }
+      });
+
+      if (!bestEl) return;
+      const foundEl = bestEl as HTMLElement;
+      const topic = foundEl.getAttribute('data-robot-topic') || '';
+      const readComment = foundEl.getAttribute('data-robot-read') || '';
+      if (!readComment || topic === lastReadTopicRef.current) return;
+
+      lastReadTopicRef.current = topic;
+      const rect = foundEl.getBoundingClientRect();
+
+      // Point W-01's eyes directly toward the text block it is reading for 4.5s!
+      readingTargetPointRef.current = {
+        x: rect.left + Math.min(260, rect.width * 0.4),
+        y: Math.max(80, Math.min(vh - 80, rect.top + Math.min(120, rect.height * 0.35))),
+      };
+      readingEyesUntilRef.current = performance.now() + 4800;
+
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const canWalk =
+        !reduce &&
+        !hoveredRef.current &&
+        performance.now() >= cooldownUntilRef.current;
+
+      if (canWalk) {
+        const curY = posY.get();
+        const blockMidY = Math.max(90, Math.min(vh - 140, rect.top + 80));
+        // Walk near the newly scrolled block if W-01 isn't already close by
+        if (Math.abs(curY - blockMidY) > 150 && !walkFlagRef.current) {
+          const spot = pickWhitespaceWaypoint(rect);
+          if (spot) {
+            startWalkTo(spot, readComment);
+            return;
+          }
+        }
+      }
+
+      showThought(readComment, 5600, true);
+    };
+
     const onScroll = () => {
       const cur = window.scrollY;
       scrollBiasYRef.current = cur - lastScrollY;
       lastScrollY = cur;
+
+      if (debounceTimer) window.clearTimeout(debounceTimer);
+      debounceTimer = window.setTimeout(inspectVisibleScreenContent, 380);
     };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (debounceTimer) window.clearTimeout(debounceTimer);
+    };
+  }, [isBlocked, isOpen, pickWhitespaceWaypoint, posY, showThought, startWalkTo]);
+
+  // Autonomous idle roaming when user pauses without scrolling
+  useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
 
     const onResize = () => {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      posX.set(Math.max(20, Math.min(vw - WIDGET_W - 20, posX.get())));
-      posY.set(Math.max(60, Math.min(vh - WIDGET_H - 36, posY.get())));
+      posX.set(Math.max(12, Math.min(vw - WIDGET_W - 12, posX.get())));
+      posY.set(Math.max(56, Math.min(vh - WIDGET_H - 32, posY.get())));
     };
 
-    window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onResize, { passive: true });
 
     const scheduler = window.setInterval(() => {
@@ -351,21 +469,20 @@ export default function WalkingRobotCompanion({
         return;
       }
 
-      const next = pickWhitespaceWaypoint();
+      const next = pickWhitespaceWaypoint(null);
       if (next) {
-        startWalkTo(next);
+        startWalkTo(next, null);
       }
-    }, 4300);
+    }, 5400);
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onResize);
       window.clearInterval(scheduler);
       stopCurrentWalk();
     };
   }, [isBlocked, isOpen, pickWhitespaceWaypoint, posX, posY, startWalkTo, stopCurrentWalk]);
 
-  // Real-time eye tracking (looks ahead while walking, follows pointer when idle!)
+  // Real-time eye tracking: looks ahead while walking, looks AT the text block when reading, or follows pointer!
   useEffect(() => {
     let rafId = 0;
     let pointerX = 600;
@@ -388,12 +505,18 @@ export default function WalkingRobotCompanion({
         } else {
           const rx = posX.get() + WIDGET_W * 0.5;
           const ry = posY.get() + WIDGET_H * 0.45;
-          const dx = pointerX - rx;
-          const dy = pointerY - ry;
+          const now = performance.now();
+          const lookTarget =
+            readingTargetPointRef.current && now < readingEyesUntilRef.current
+              ? readingTargetPointRef.current
+              : { x: pointerX, y: pointerY };
+
+          const dx = lookTarget.x - rx;
+          const dy = lookTarget.y - ry;
           const d = Math.max(1, Math.hypot(dx, dy));
-          const factor = Math.min(1, d / 180);
-          tx = (dx / d) * 5.8 * factor;
-          ty = (dy / d) * 4.4 * factor;
+          const factor = Math.min(1, d / 160);
+          tx = (dx / d) * 6.0 * factor;
+          ty = (dy / d) * 4.5 * factor;
         }
         curPX += (tx - curPX) * 0.16;
         curPY += (ty - curPY) * 0.16;
@@ -426,6 +549,7 @@ export default function WalkingRobotCompanion({
   // 1:1 Pointer Drag + Spring Touchdown
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     e.currentTarget.setPointerCapture(e.pointerId);
+    pendingThoughtRef.current = null;
     stopCurrentWalk();
     posX.stop();
     posY.stop();
@@ -459,8 +583,8 @@ export default function WalkingRobotCompanion({
     if (st.moved) {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const clampedX = Math.max(12, Math.min(vw - WIDGET_W - 12, st.originX + dx));
-      const clampedY = Math.max(44, Math.min(vh - WIDGET_H - 20, st.originY + dy));
+      const clampedX = Math.max(8, Math.min(vw - WIDGET_W - 8, st.originX + dx));
+      const clampedY = Math.max(44, Math.min(vh - WIDGET_H - 18, st.originY + dy));
       posX.set(clampedX);
       posY.set(clampedY);
 
@@ -482,14 +606,13 @@ export default function WalkingRobotCompanion({
     if (st.moved) {
       setIsDragging(false);
       animate(dragTilt, 0, { type: 'spring', stiffness: 360, damping: 20 });
-      // Hold position for 10s where user parked W-01 (exact "Nó" UX rule!)
       cooldownUntilRef.current = performance.now() + 10000;
       recentSpotsRef.current = [
         { x: posX.get(), y: posY.get() },
         ...recentSpotsRef.current.slice(0, 5),
       ];
       dragRef.current = null;
-      showThought(copy.thoughts.dragged, 4000);
+      showThought(copy.thoughts.dragged, 4000, false);
     } else {
       dragRef.current = null;
       setBubble(null);
@@ -521,9 +644,11 @@ export default function WalkingRobotCompanion({
     ? copy.states.dragging
     : isWalking
       ? copy.states.walking
-      : isOpen
-        ? copy.states.resting
-        : copy.states.idle;
+      : isReading
+        ? copy.states.reading
+        : isOpen
+          ? copy.states.resting
+          : copy.states.idle;
 
   return (
     <>
@@ -689,7 +814,7 @@ export default function WalkingRobotCompanion({
                   height="9"
                   rx="4.5"
                   fill="#0f1114"
-                  stroke="#ffd900"
+                  stroke="#d4b46a"
                   strokeWidth="1.8"
                 />
               </g>
@@ -704,7 +829,7 @@ export default function WalkingRobotCompanion({
                   height="9"
                   rx="4.5"
                   fill="#0f1114"
-                  stroke="#ffd900"
+                  stroke="#d4b46a"
                   strokeWidth="1.8"
                 />
               </g>
@@ -725,12 +850,12 @@ export default function WalkingRobotCompanion({
                   cx="68"
                   cy="9.5"
                   r="5.2"
-                  fill={isWalking ? '#39ff70' : '#ffd900'}
+                  fill={isWalking || isReading ? '#39ff70' : '#d4b46a'}
                 />
 
                 {/* Side Acoustic Nodes */}
-                <rect x="19" y="53" width="8" height="20" rx="4" fill="#ffd900" />
-                <rect x="109" y="53" width="8" height="20" rx="4" fill="#ffd900" />
+                <rect x="19" y="53" width="8" height="20" rx="4" fill="#d4b46a" />
+                <rect x="109" y="53" width="8" height="20" rx="4" fill="#d4b46a" />
 
                 {/* Head / Body Shell */}
                 <rect
@@ -782,14 +907,14 @@ export default function WalkingRobotCompanion({
                         cy="59"
                         rx={isDragging ? 6.5 : 5.4}
                         ry={isDragging ? 8.5 : 7.4}
-                        fill={isWalking ? '#39ff70' : '#fffaeb'}
+                        fill={isWalking || isReading ? '#39ff70' : '#fffaeb'}
                       />
                       <ellipse
                         cx="82"
                         cy="59"
                         rx={isDragging ? 6.5 : 5.4}
                         ry={isDragging ? 8.5 : 7.4}
-                        fill={isWalking ? '#39ff70' : '#fffaeb'}
+                        fill={isWalking || isReading ? '#39ff70' : '#fffaeb'}
                       />
                       <circle cx="56" cy="56.5" r="1.7" fill="#070707" />
                       <circle cx="84" cy="56.5" r="1.7" fill="#070707" />
@@ -804,7 +929,7 @@ export default function WalkingRobotCompanion({
                   width="24"
                   height="4"
                   rx="2"
-                  fill={isWalking ? '#39ff70' : '#ffd900'}
+                  fill={isWalking || isReading ? '#39ff70' : '#d4b46a'}
                 />
               </g>
             </svg>

@@ -74,6 +74,7 @@ export default function MagServiceStack({
         }
       }
 
+      const isMobile = window.innerWidth <= 680;
       const cards = cardRefs.current;
       let activeIndex = -1;
 
@@ -82,11 +83,13 @@ export default function MagServiceStack({
         if (!card) continue;
 
         const rect = card.getBoundingClientRect();
-        const pinTop = 68 + i * 76;
+        const pinStep = isMobile ? 28 : 76;
+        const pinBase = isMobile ? 52 : 68;
+        const pinTop = pinBase + i * pinStep;
 
-        // Incoming blur as folder sheet rises from bottom of viewport
+        // Incoming blur as folder sheet rises from bottom of viewport (disabled on mobile for crisp readability)
         const entryProgress = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.48)));
-        const incomingBlur = (1 - entryProgress) * 3.2;
+        const incomingBlur = isMobile ? 0 : (1 - entryProgress) * 3.0;
 
         // Receding depth blur & fade driven by the NEXT folder sheet sliding up over this one!
         let depthBlur = 0;
@@ -94,12 +97,11 @@ export default function MagServiceStack({
         const nextCard = cards[i + 1];
         if (nextCard) {
           const nextRect = nextCard.getBoundingClientRect();
-          const nextPinTop = 68 + (i + 1) * 76;
-          // Overlap starts when nextCard enters below this card's bottom and finishes when nextCard hits nextPinTop
-          const overlapRange = Math.max(180, vh * 0.52);
+          const nextPinTop = pinBase + (i + 1) * pinStep;
+          const overlapRange = Math.max(160, vh * (isMobile ? 0.42 : 0.52));
           const distToPin = Math.max(0, nextRect.top - nextPinTop);
           const coverRatio = 1 - Math.min(1, distToPin / overlapRange);
-          depthBlur = coverRatio * 2.15;
+          depthBlur = coverRatio * (isMobile ? 1.4 : 2.15);
           fileOpacity = 1 - coverRatio * 0.7;
         }
 
@@ -136,35 +138,6 @@ export default function MagServiceStack({
     };
   }, [copy.cards, onActiveDossier]);
 
-  // Colorize selected letters in solidWord like mag28 (#39ff70, #ffd900, #ff59bf)
-  const renderAccentedWord = (word: string) => {
-    const chars = word.split('');
-    return chars.map((ch, idx) => {
-      if (idx === 0) {
-        return (
-          <span key={idx} className="mag-letter-green">
-            {ch}
-          </span>
-        );
-      }
-      if (idx === Math.floor(chars.length / 2)) {
-        return (
-          <span key={idx} className="mag-letter-yellow">
-            {ch}
-          </span>
-        );
-      }
-      if (idx === chars.length - 1) {
-        return (
-          <span key={idx} className="mag-letter-pink">
-            {ch}
-          </span>
-        );
-      }
-      return <span key={idx}>{ch}</span>;
-    });
-  };
-
   return (
     <>
       <section
@@ -183,7 +156,8 @@ export default function MagServiceStack({
           <h2 ref={headRef} className="mag-stroked-headline" data-robot-avoid="true">
             <span className="mag-word-stroke">{copy.strokedWord}</span>
             <span className="mag-word-solid">
-              {renderAccentedWord(copy.solidWord)}
+              {copy.solidWord}
+              <span className="mag-accent-dot">.</span>
             </span>
           </h2>
         </div>
@@ -198,6 +172,8 @@ export default function MagServiceStack({
                 ref={(el) => {
                   cardRefs.current[idx] = el;
                 }}
+                data-robot-topic={`dossier-${card.id}`}
+                data-robot-read={card.robotComment}
                 className={`service-card ${card.inverse ? 'inverse' : ''}`}
                 style={
                   {

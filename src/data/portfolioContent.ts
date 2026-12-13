@@ -24,6 +24,7 @@ export interface EnablementStory {
   headline: string;
   highlight: string;
   body: string;
+  robotRead: string;
 }
 
 export interface WheelDomainItem {
@@ -35,6 +36,7 @@ export interface WheelDomainItem {
   previewSub: string;
   summary: string;
   pills: string[];
+  robotRead: string;
 }
 
 export interface TimelineEntry {
@@ -42,6 +44,7 @@ export interface TimelineEntry {
   role: string;
   org: string;
   detail: string;
+  robotRead: string;
 }
 
 export interface PortfolioCopy {
@@ -127,6 +130,7 @@ export interface PortfolioCopy {
     states: {
       idle: string;
       walking: string;
+      reading: string;
       inspecting: string;
       dragging: string;
       resting: string;
@@ -219,7 +223,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
         {
           id: 'werneros',
           no: '01',
-          tabColor: '#39ff70',
+          tabColor: '#d4b46a',
           tabTextColor: '#070707',
           inverse: false,
           title: 'WERNER.OS & BRAIN',
@@ -246,7 +250,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
         {
           id: 'elux',
           no: '02',
-          tabColor: '#ff8a7a',
+          tabColor: '#d5d1c7',
           tabTextColor: '#070707',
           inverse: true,
           title: 'ELUX WHATSAPP CRM',
@@ -273,7 +277,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
         {
           id: 'allinone',
           no: '03',
-          tabColor: '#ff59bf',
+          tabColor: '#78b6cc',
           tabTextColor: '#070707',
           inverse: false,
           title: 'ALL-IN-ONE 16.3 MiB',
@@ -300,7 +304,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
         {
           id: 'voicestudio',
           no: '04',
-          tabColor: '#ffd900',
+          tabColor: '#c99b52',
           tabTextColor: '#070707',
           inverse: true,
           title: 'VOICE & VIDEO STUDIO',
@@ -327,7 +331,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
         {
           id: 'quantml',
           no: '05',
-          tabColor: '#38bdf8',
+          tabColor: '#6bb89c',
           tabTextColor: '#070707',
           inverse: false,
           title: 'PREDICTIVE ML 70/30',
@@ -368,6 +372,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           headline: 'Um gestor sem programar criou 4 sistemas internos + 1 projeto extra.',
           highlight: '+3 gerências requisitando capacitação no mesmo dia',
           body: 'Atuando como Técnico Sênior na sustentação de VMs críticas (Citrix), mentorei um gerente no uso de IA para gerar sistemas reais — e criei para ele um estúdio com Gemini TTS (voz e tom) + vídeo programático (HyperFrames, Remotion, OpenScreen, FFmpeg) para apresentar tudo às diretorias. Em menos de 24h, mais 3 gerentes pediram aula oficial.',
+          robotRead: 'Lendo /01: um gerente sem saber programar entregou 4 sistemas e atraiu +3 gerências em menos de 24h!',
         },
         {
           index: '02',
@@ -375,6 +380,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           headline: 'LLMs locais, LlamaIndex, tools próprias e RAG escritos na unha.',
           highlight: '4+ anos construindo memória agêntica determinística',
           body: 'Enquanto o mercado brincava no chat web, eu já rodava modelos locais integrados ao LlamaIndex, programando conectores de dados próprios, tool-calling e RAG para agentes agirem sobre sistemas reais.',
+          robotRead: 'Lendo /02: desde 2022 rodando LLMs locais + LlamaIndex e criando conectores e tools na unha!',
         },
         {
           index: '03',
@@ -382,6 +388,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           headline: 'Professoras iniciantes automatizando aulas e empreendendo com IA.',
           highlight: 'Tradução de engenharia complexa para alavancagem humana',
           body: 'Capacitação prática para educadoras sem bagagem técnica: criação assistida de aulas e materiais didáticos, além de roteiro de ferramentas de IA para as que desejavam abrir o próprio negócio.',
+          robotRead: 'Lendo /03: professoras iniciantes usando IA pra montar aulas e tirar o próprio negócio do papel!',
         },
       ],
     },
@@ -398,6 +405,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Orquestração Claude Code · Codex · Gemini com divulgação progressiva',
           summary: 'Desenho de máquinas de estado agênticas, memória em camadas com teto estrito de tokens e execução autônoma supervisionada.',
           pills: ['LlamaIndex', 'Tool Calling', 'Canonical Skills', 'Headless Agents'],
+          robotRead: 'Lendo na roda: AGENTIC_ORCHESTRATION — 117 skills orquestradas sem inflar a janela de contexto!',
         },
         {
           id: 'mcp',
@@ -408,6 +416,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Zero segredos em texto · Cofres AES-256-GCM & Windows DPAPI',
           summary: 'Construção e auditoria de conectores Model Context Protocol com bloqueio de escrita indevida e isolamento de credenciais.',
           pills: ['MCP Servers', 'AES-256-GCM', 'DPAPI Vault', 'HMAC-SHA256'],
+          robotRead: 'Lendo na roda: MCP_PROTOCOL_&_VAULTS — 14+ servidores MCP auditados e cofre AES-256-GCM!',
         },
         {
           id: 'golang',
@@ -418,6 +427,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Binários únicos sem CGO · SSE · Webhooks Oficiais Meta',
           summary: 'Sistemas multi-tenant de baixíssima latência e consumo mínimo de memória operando continuamente em VPS Linux.',
           pills: ['Go (Zero CGO)', 'Hexagonal Arch', 'SSE Realtime', '69+ Unit Tests'],
+          robotRead: 'Lendo na roda: PURE_GO_HEXAGONAL — binário único em Go puro gastando só 16,3 MiB de RAM 24/7!',
         },
         {
           id: 'rag',
@@ -428,6 +438,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Busca léxica FTS5 + semântica com citação verificável',
           summary: 'Pipelines de ingestão e busca híbrida de baixíssimo custo operacional para atendimento comercial e segundo cérebro.',
           pills: ['SQLite FTS5', 'Vector RAG', 'Supabase / Postgres', 'Zero Hallucination'],
+          robotRead: 'Lendo na roda: HYBRID_FTS5_RAG — busca híbrida SQLite WAL/FTS5 rápida e sem alucinação!',
         },
         {
           id: 'voice',
@@ -438,6 +449,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Síntese neural PT/EN/ES + Transcrição Faster Whisper GPU/CPU',
           summary: 'Clonagem local sem custo por minuto com fallback resiliente de VRAM e controle fino de voz/tom executivo via Gemini TTS.',
           pills: ['Qwen3-TTS', 'Gemini TTS', 'Faster Whisper', 'FP32 Fallback'],
+          robotRead: 'Lendo na roda: NEURAL_VOICE_CLONING — clonagem local Qwen3-TTS a custo R$ 0 + Gemini TTS!',
         },
         {
           id: 'video',
@@ -448,6 +460,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'HyperFrames · Remotion · OpenScreen · FFmpeg',
           summary: 'Geração automatizada de vídeos explicativos para diretorias, Reels e apresentações técnicas renderizadas direto do código.',
           pills: ['HyperFrames', 'Remotion', 'OpenScreen', 'FFmpeg'],
+          robotRead: 'Lendo na roda: CODE_DRIVEN_VIDEO — vídeos MP4 gerados direto de HTML/React com HyperFrames e Remotion!',
         },
         {
           id: 'ml',
@@ -458,6 +471,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Validação 70/30 em séries da Bolsa + Arbitragem Cripto Live',
           summary: 'Comparação rigorosa entre Redes Neurais e Random Forest na direção de tendência de ativos e bots de spread entre corretoras.',
           pills: ['Python ML', 'Random Forest', 'Neural Nets', 'Exchange APIs'],
+          robotRead: 'Lendo na roda: PREDICTIVE_ML_70/30 — Random Forest vs Rede Neural validado em 70/30 na Bolsa!',
         },
         {
           id: 'infra',
@@ -468,6 +482,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Ambientes virtualizados críticos · Caddy 2 · HSTS/CSP',
           summary: 'Responsabilidade sênior pela disponibilidade de máquinas virtuais corporativas aliada a deploy seguro em Linux.',
           pills: ['Citrix VMs', 'Linux Systemd', 'Caddy 2 HTTPS', 'Next.js / React'],
+          robotRead: 'Lendo na roda: CRITICAL_VMS_&_INFRA — Técnico Sênior mantendo VMs críticas Citrix e VPS blindada!',
         },
       ],
       timelineHeading: 'TRAJETÓRIA VERIFICADA // LOG DE CARREIRA',
@@ -477,24 +492,28 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           role: 'Técnico de Suporte Sênior (Infra & VMs) + Multiplicador de IA',
           org: 'Quality · Ambiente Corporativo Municipal / Arlequim',
           detail: 'Promovido a Sênior em ago/2026 na sustentação de VMs críticas; referência orgânica capacitando gestores a criar sistemas e vídeos com IA.',
+          robotRead: 'Lendo carreira (2026): promovido a Sênior nas VMs críticas e virando referência de IA entre gerentes!',
         },
         {
           period: '2022 — ATUAL',
           role: 'Arquiteto Independente de Sistemas Agênticos & Plataformas',
           org: 'WernerOS · Elux CRM · all-in-one · Voice Studio',
           detail: 'De LLMs locais + LlamaIndex e ML preditivo em 2022 a plataformas multi-tenant em Go, Python e Next.js rodando 24/7.',
+          robotRead: 'Lendo carreira (2022–Atual): 4+ anos evoluindo de LlamaIndex local até plataformas 24/7 em Go e Python!',
         },
         {
           period: '2022',
           role: 'Desenvolvedor de Software Full Stack',
           org: 'UEX Tecnologia',
           detail: 'Desenvolvimento corporativo em Angular e PHP/Laravel com validação transacional estrita.',
+          robotRead: 'Lendo carreira (2022): bagagem full-stack corporativa com Angular e PHP/Laravel na UEX!',
         },
         {
           period: '2013 — 2021',
           role: 'Gestor Operacional & Criador de Software Próprio',
           org: 'Safe Park · Bacharel em Administração (FAE, 2013)',
           detail: 'Gestão completa de operação/finanças e criação do software próprio de pátio e faturamento.',
+          robotRead: 'Lendo carreira (2013–2021): visão real de dono/gestor que programou o próprio sistema de faturamento!',
         },
       ],
     },
@@ -516,6 +535,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
       states: {
         idle: 'w-01 • por aqui',
         walking: 'w-01 • explorando',
+        reading: 'w-01 • lendo tela',
         inspecting: 'w-01 • lendo dossiês',
         dragging: 'w-01 • voando!',
         resting: 'w-01 • observando',
@@ -606,7 +626,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
         {
           id: 'werneros',
           no: '01',
-          tabColor: '#39ff70',
+          tabColor: '#d4b46a',
           tabTextColor: '#070707',
           inverse: false,
           title: 'WERNER.OS & BRAIN',
@@ -633,7 +653,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
         {
           id: 'elux',
           no: '02',
-          tabColor: '#ff8a7a',
+          tabColor: '#d5d1c7',
           tabTextColor: '#070707',
           inverse: true,
           title: 'ELUX WHATSAPP CRM',
@@ -660,7 +680,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
         {
           id: 'allinone',
           no: '03',
-          tabColor: '#ff59bf',
+          tabColor: '#78b6cc',
           tabTextColor: '#070707',
           inverse: false,
           title: 'ALL-IN-ONE 16.3 MiB',
@@ -687,7 +707,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
         {
           id: 'voicestudio',
           no: '04',
-          tabColor: '#ffd900',
+          tabColor: '#c99b52',
           tabTextColor: '#070707',
           inverse: true,
           title: 'VOICE & VIDEO STUDIO',
@@ -714,7 +734,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
         {
           id: 'quantml',
           no: '05',
-          tabColor: '#38bdf8',
+          tabColor: '#6bb89c',
           tabTextColor: '#070707',
           inverse: false,
           title: 'PREDICTIVE ML 70/30',
@@ -755,6 +775,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           headline: 'A non-coding manager shipped 4 internal systems + 1 cross-team tool.',
           highlight: '3+ fellow managers requesting workshops within 24 hours',
           body: 'While serving as Senior IT Support Technician maintaining critical Citrix/server VMs, I mentored a manager during zero-ticket windows to build real systems with AI — and built him a Gemini TTS (voice & tone) + code-driven video studio (HyperFrames, Remotion, OpenScreen, FFmpeg) for board pitches. Within 24h, 3 more managers asked for training.',
+          robotRead: 'Reading /01: a mentored non-coding manager built 4 systems and pulled in 3+ fellow managers in < 24h!',
         },
         {
           index: '02',
@@ -762,6 +783,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           headline: 'Local open-weight LLMs, LlamaIndex, custom tools & RAG from scratch.',
           highlight: '4+ years building deterministic agentic memory',
           body: 'While most treated ChatGPT as a novelty chat box, I ran local LLMs wired into LlamaIndex, authoring custom data connectors, tool-calling, and RAG pipelines for real execution.',
+          robotRead: 'Reading /02: running local LLMs + LlamaIndex with custom tools & connectors back in 2022!',
         },
         {
           index: '03',
@@ -769,6 +791,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           headline: 'Beginner schoolteachers automating lesson prep and launching businesses.',
           highlight: 'Translating deep AI engineering into human leverage',
           body: 'Hands-on training for public-school educators new to technology: automating lesson workflows and mapping practical AI toolkits for teachers starting small businesses.',
+          robotRead: 'Reading /03: beginner schoolteachers automating lesson plans and launching small businesses with AI!',
         },
       ],
     },
@@ -785,6 +808,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Claude Code · Codex · Gemini with progressive disclosure',
           summary: 'Agentic state machines, layered memory under strict token budgets, and supervised autonomous routines.',
           pills: ['LlamaIndex', 'Tool Calling', 'Canonical Skills', 'Headless Agents'],
+          robotRead: 'Reading drum: AGENTIC_ORCHESTRATION — 117 modular skills under a strict 6,000-char root budget!',
         },
         {
           id: 'mcp',
@@ -795,6 +819,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Zero plaintext secrets · AES-256-GCM & DPAPI vaults',
           summary: 'Custom Model Context Protocol server authoring and auditing with strict read/write boundaries and encrypted secrets.',
           pills: ['MCP Servers', 'AES-256-GCM', 'DPAPI Vault', 'HMAC-SHA256'],
+          robotRead: 'Reading drum: MCP_PROTOCOL_&_VAULTS — 14+ audited MCP servers with AES-256-GCM vaults!',
         },
         {
           id: 'golang',
@@ -805,6 +830,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Zero-CGO single binaries · SSE · Official Meta Webhooks',
           summary: 'Low-latency multi-tenant platforms running continuously on Linux VPS with minimal memory footprint.',
           pills: ['Go (Zero CGO)', 'Hexagonal Arch', 'SSE Realtime', '69+ Unit Tests'],
+          robotRead: 'Reading drum: PURE_GO_HEXAGONAL — single static Go binaries running 24/7 on just 16.3 MiB RAM!',
         },
         {
           id: 'rag',
@@ -815,6 +841,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Lexical FTS5 + vector retrieval with verifiable grounding',
           summary: 'Zero-bloat hybrid ingestion and retrieval pipelines powering conversational sales and cognitive operating systems.',
           pills: ['SQLite FTS5', 'Vector RAG', 'Supabase / Postgres', 'Zero Hallucination'],
+          robotRead: 'Reading drum: HYBRID_FTS5_RAG — fast SQLite WAL/FTS5 + vector retrieval with zero bloat!',
         },
         {
           id: 'voice',
@@ -825,6 +852,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Neural TTS (EN/PT/ES) + Faster Whisper GPU/CPU ASR',
           summary: 'Zero-marginal-cost local voice cloning with resilient VRAM fallback plus executive tone control via Gemini TTS.',
           pills: ['Qwen3-TTS', 'Gemini TTS', 'Faster Whisper', 'FP32 Fallback'],
+          robotRead: 'Reading drum: NEURAL_VOICE_CLONING — $0/min local Qwen3-TTS cloning + executive Gemini TTS!',
         },
         {
           id: 'video',
@@ -835,6 +863,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'HyperFrames · Remotion · OpenScreen · FFmpeg',
           summary: 'Automated executive explainer videos, Reels, and board demos rendered straight from HTML and React components.',
           pills: ['HyperFrames', 'Remotion', 'OpenScreen', 'FFmpeg'],
+          robotRead: 'Reading drum: CODE_DRIVEN_VIDEO — automated MP4 explainers rendered from HTML & React!',
         },
         {
           id: 'ml',
@@ -845,6 +874,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: '70/30 equity chart backtests + Live Crypto Spread Bot',
           summary: 'Rigorous comparison of Neural Networks vs. Random Forest on market trend direction plus real-time exchange spread alerts.',
           pills: ['Python ML', 'Random Forest', 'Neural Nets', 'Exchange APIs'],
+          robotRead: 'Reading drum: PREDICTIVE_ML_70/30 — blind 70/30 validation where Random Forest beat Neural Nets!',
         },
         {
           id: 'infra',
@@ -855,6 +885,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           previewSub: 'Enterprise server VMs · Caddy 2 · HSTS/CSP',
           summary: 'Senior ownership of mission-critical virtualized environments paired with hardened Linux production deployments.',
           pills: ['Citrix VMs', 'Linux Systemd', 'Caddy 2 HTTPS', 'Next.js / React'],
+          robotRead: 'Reading drum: CRITICAL_VMS_&_INFRA — Senior Citrix/Server VM uptime + hardened Linux ops!',
         },
       ],
       timelineHeading: 'VERIFIED TRAJECTORY // CAREER LOG',
@@ -864,24 +895,28 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
           role: 'Senior IT Support Technician (VMs & Citrix) + AI Enablement Lead',
           org: 'Quality · Municipal Enterprise Environment / Arlequim',
           detail: 'Promoted to Senior in Aug 2026 maintaining critical server VMs; organic internal reference equipping managers to ship AI systems.',
+          robotRead: 'Reading timeline (2026): promoted to Senior on critical VMs + organic AI multiplier for managers!',
         },
         {
           period: '2022 — PRESENT',
           role: 'Independent Agentic Systems Architect & Platform Builder',
           org: 'WernerOS · Elux CRM · all-in-one · Voice Studio',
           detail: 'From local LLMs + LlamaIndex & predictive ML in 2022 to 24/7 multi-tenant Go, Python, and Next.js platforms.',
+          robotRead: 'Reading timeline (2022–Now): 4+ years building from local LlamaIndex agents to 24/7 Go platforms!',
         },
         {
           period: '2022',
           role: 'Full Stack Software Developer',
           org: 'UEX Tecnologia',
           detail: 'Enterprise Angular frontend and PHP/Laravel backend workflows with strict data validation.',
+          robotRead: 'Reading timeline (2022): enterprise Angular & PHP/Laravel software engineering at UEX!',
         },
         {
           period: '2013 — 2021',
           role: 'Operations Manager & Custom Software Creator',
           org: 'Safe Park · B.B.A. in Business Administration (FAE, 2013)',
           detail: 'Led full operations/finance and authored custom facility-control and billing software from scratch.',
+          robotRead: 'Reading timeline (2013–2021): real business operator who coded his own billing software from scratch!',
         },
       ],
     },
@@ -903,6 +938,7 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
       states: {
         idle: 'w-01 • hanging out',
         walking: 'w-01 • exploring',
+        reading: 'w-01 • reading screen',
         inspecting: 'w-01 • reading files',
         dragging: 'w-01 • flying!',
         resting: 'w-01 • observing',

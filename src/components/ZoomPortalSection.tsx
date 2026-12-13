@@ -131,7 +131,12 @@ export default function ZoomPortalSection({ copy }: Props) {
 
             <div className="portal-stories-grid">
               {copy.stories.map((st) => (
-                <article key={st.index} className="portal-story-card">
+                <article
+                  key={st.index}
+                  className="portal-story-card"
+                  data-robot-topic={`story-${st.index}`}
+                  data-robot-read={st.robotRead}
+                >
                   <span className="portal-story-tag">
                     /{st.index} · {st.tag}
                   </span>

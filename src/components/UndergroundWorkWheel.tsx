@@ -5,9 +5,10 @@ import type { PortfolioCopy } from '@/data/portfolioContent';
 
 interface Props {
   copy: PortfolioCopy['wheelSection'];
+  onFocusDomain?: (thought: string) => void;
 }
 
-export default function UndergroundWorkWheel({ copy }: Props) {
+export default function UndergroundWorkWheel({ copy, onFocusDomain }: Props) {
   const sectionRef = useRef<HTMLElement | null>(null);
   const [focusedIdx, setFocusedIdx] = useState(0);
   const isHoveringListRef = useRef(false);
@@ -90,9 +91,20 @@ export default function UndergroundWorkWheel({ copy }: Props) {
                   className="nu-wheel-btn"
                   data-cursor="hover"
                   data-robot-avoid={isFocused ? 'true' : undefined}
-                  onPointerEnter={() => setFocusedIdx(idx)}
-                  onFocus={() => setFocusedIdx(idx)}
-                  onClick={() => setFocusedIdx(idx)}
+                  data-robot-topic={isFocused ? `wheel-${item.id}` : undefined}
+                  data-robot-read={isFocused ? item.robotRead : undefined}
+                  onPointerEnter={() => {
+                    setFocusedIdx(idx);
+                    onFocusDomain?.(item.robotRead);
+                  }}
+                  onFocus={() => {
+                    setFocusedIdx(idx);
+                    onFocusDomain?.(item.robotRead);
+                  }}
+                  onClick={() => {
+                    setFocusedIdx(idx);
+                    onFocusDomain?.(item.robotRead);
+                  }}
                 >
                   {item.wheelTitle}
                 </button>
@@ -136,8 +148,13 @@ export default function UndergroundWorkWheel({ copy }: Props) {
       <div className="nu-career-log">
         <p className="mag-kicker">{copy.timelineHeading}</p>
         <div>
-          {copy.timeline.map((t) => (
-            <div key={t.period + t.role} className="nu-timeline-row">
+          {copy.timeline.map((t, idx) => (
+            <div
+              key={t.period + t.role}
+              className="nu-timeline-row"
+              data-robot-topic={`timeline-${idx}`}
+              data-robot-read={t.robotRead}
+            >
               <span className="nu-timeline-period">{t.period}</span>
               <div>
                 <span className="nu-timeline-role">{t.role}</span>

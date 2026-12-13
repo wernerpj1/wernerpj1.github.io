@@ -497,7 +497,15 @@ export default function ContinuousPortfolioPage() {
             </div>
           </div>
 
-          <div className="nu-hero-statement">
+          <div
+            className="nu-hero-statement"
+            data-robot-topic="hero"
+            data-robot-read={
+              lang === 'pt'
+                ? 'Lendo abertura: "Sistemas agênticos que rodam em código, dados e pessoas" — desde 2022 com LLMs locais!'
+                : 'Reading opening: "Agentic systems that run on code, data and people" — building with local LLMs since 2022!'
+            }
+          >
             <h1 className="nu-statement-title" data-robot-avoid="true">
               <span className="nu-statement-line">{copy.hero.line1}</span>
               <span className="nu-statement-line offset-1">
@@ -534,10 +542,18 @@ export default function ContinuousPortfolioPage() {
         <ZoomPortalSection copy={copy.portalSection} />
 
         {/* CHAPTER 03 — NICEUNDERGROUND/WORK OPTICAL BARREL DRUM */}
-        <UndergroundWorkWheel copy={copy.wheelSection} />
+        <UndergroundWorkWheel
+          copy={copy.wheelSection}
+          onFocusDomain={setRobotThought}
+        />
 
         {/* CHAPTER 04 — DIRECT TRANSMISSION CONTACT FINALE */}
-        <section id="contato" className="nu-contact-section">
+        <section
+          id="contato"
+          className="nu-contact-section"
+          data-robot-topic="contact"
+          data-robot-read={copy.robot.thoughts.contact}
+        >
           <div>
             <p className="mag-kicker">{copy.contactSection.kicker}</p>
             <h2 className="nu-contact-headline" data-robot-avoid="true">
