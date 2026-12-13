@@ -1,61 +1,82 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useGSAP } from '@gsap/react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   PORTFOLIO_CONTENT,
   type Lang,
-  type SystemCard,
+  type SystemDossier,
 } from '@/data/portfolioContent';
 import SmoothScrollProvider from '@/components/SmoothScrollProvider';
-import HorizontalSystemsStage from '@/components/HorizontalSystemsStage';
-import AgentRobotCompanion from '@/components/AgentRobotCompanion';
-
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+import ParticleFieldCanvas from '@/components/ParticleFieldCanvas';
+import MagServiceStack from '@/components/MagServiceStack';
+import ZoomPortalSection from '@/components/ZoomPortalSection';
+import UndergroundWorkWheel from '@/components/UndergroundWorkWheel';
+import WalkingRobotCompanion from '@/components/WalkingRobotCompanion';
 
 const CONTACT_EMAIL = 'wernerpj1@gmail.com';
 const WHATSAPP_URL =
-  'https://wa.me/5541988360982?text=Ol%C3%A1%20Werner%2C%20vi%20seu%20portf%C3%B3lio%20ag%C3%AAntico%20e%20gostaria%20de%20conversar!';
+  'https://wa.me/5541988360982?text=Ol%C3%A1%20Werner%2C%20vi%20sua%20p%C3%A1gina%20interativa%20e%20gostaria%20de%20conversar!';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/werner-pj/';
 const GITHUB_URL = 'https://github.com/wernerpj1';
+const SCRAMBLE_GLYPHS = '░▒▓█<>/\\|_+#';
 
 export default function ContinuousPortfolioPage() {
   const [lang, setLang] = useState<Lang>('pt');
   const [bootDone, setBootDone] = useState(false);
   const [bootPct, setBootPct] = useState(0);
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [openStackIdx, setOpenStackIdx] = useState<number>(0);
+  const [clockStr, setClockStr] = useState('00:00:00.000');
+  const [dateStr, setDateStr] = useState('2026.12.13');
+  const [isHoldingField, setIsHoldingField] = useState(false);
+  const [scrambleIdx, setScrambleIdx] = useState(0);
+  const [scrambleText, setScrambleText] = useState('');
+  const [activeChapter, setActiveChapter] = useState<
+    'main' | 'dossiers' | 'portal' | 'wheel' | 'contact'
+  >('main');
+  const [modalOpen, setModalOpen] = useState(false);
+  const [robotThought, setRobotThought] = useState<string | null>(null);
   const [emailCopied, setEmailCopied] = useState(false);
 
-  // Robot W-01 reactive environment state
-  const [isScanningCards, setIsScanningCards] = useState(false);
-  const [lightSurfaceCount, setLightSurfaceCount] = useState(0);
-  const [robotBubble, setRobotBubble] = useState<string | null>(null);
-
-  const rootRef = useRef<HTMLDivElement | null>(null);
   const heroRef = useRef<HTMLElement | null>(null);
-  const impactRef = useRef<HTMLElement | null>(null);
-  const contactRef = useRef<HTMLElement | null>(null);
-  const headerProgressRef = useRef<HTMLDivElement | null>(null);
-  const scrolledFlagRef = useRef(false);
+  const railFillRef = useRef<HTMLDivElement | null>(null);
+  const activeChapterRef = useRef(activeChapter);
 
   const copy = PORTFOLIO_CONTENT[lang];
-  const onLightSurface = lightSurfaceCount > 0;
 
-  // Fast, skippable boot preloader (~0.95s, once per session)
+  // Live millisecond clock for niceunderground boot terminal
+  useEffect(() => {
+    if (bootDone) return;
+    const now = new Date();
+    setDateStr(
+      `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(
+        now.getDate()
+      ).padStart(2, '0')}`
+    );
+    const id = window.setInterval(() => {
+      const d = new Date();
+      setClockStr(
+        `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(
+          2,
+          '0'
+        )}:${String(d.getSeconds()).padStart(2, '0')}.${String(
+          d.getMilliseconds()
+        ).padStart(3, '0')}`
+      );
+    }, 47);
+    return () => window.clearInterval(id);
+  }, [bootDone]);
+
+  // Fast boot terminal progress (auto-enters smoothly after ~1.25s or on ENTER key / click)
   useEffect(() => {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let alreadyBooted = false;
+    let seen = false;
     try {
-      alreadyBooted = window.sessionStorage.getItem('werner_os_booted') === '1';
+      seen = window.sessionStorage.getItem('werner_nu_boot') === '1';
     } catch {
-      alreadyBooted = false;
+      seen = false;
     }
 
-    if (reduce || alreadyBooted) {
+    if (reduce || seen) {
       setBootPct(100);
       setBootDone(true);
       return;
@@ -63,34 +84,49 @@ export default function ContinuousPortfolioPage() {
 
     let rafId = 0;
     const start = performance.now();
-    const duration = 960;
+    const duration = 1150;
 
-    const step = (now: number) => {
-      const elapsed = now - start;
-      const t = Math.min(1, elapsed / duration);
-      // Out-quart easing curve
-      const eased = 1 - Math.pow(1 - t, 4);
-      setBootPct(Math.round(eased * 100));
-
+    const tick = (now: number) => {
+      const t = Math.max(0, Math.min(1, (now - start) / duration));
+      const eased = 1 - Math.pow(1 - t, 3);
+      setBootPct(Math.max(0, Math.min(100, Math.round(eased * 100))));
       if (t < 1) {
-        rafId = window.requestAnimationFrame(step);
+        rafId = window.requestAnimationFrame(tick);
       } else {
+        window.setTimeout(() => {
+          try {
+            window.sessionStorage.setItem('werner_nu_boot', '1');
+          } catch {
+            // ignore
+          }
+          setBootDone(true);
+        }, 260);
+      }
+    };
+
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' || e.key === ' ') {
         try {
-          window.sessionStorage.setItem('werner_os_booted', '1');
+          window.sessionStorage.setItem('werner_nu_boot', '1');
         } catch {
-          // ignore storage quota/privacy mode
+          // ignore
         }
+        setBootPct(100);
         setBootDone(true);
       }
     };
 
-    rafId = window.requestAnimationFrame(step);
-    return () => window.cancelAnimationFrame(rafId);
+    window.addEventListener('keydown', onKey);
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
-  const skipPreloader = () => {
+  const enterNow = () => {
     try {
-      window.sessionStorage.setItem('werner_os_booted', '1');
+      window.sessionStorage.setItem('werner_nu_boot', '1');
     } catch {
       // ignore
     }
@@ -98,149 +134,99 @@ export default function ContinuousPortfolioPage() {
     setBootDone(true);
   };
 
-  // Sync <html lang> and document title on language switch
+  // Sync <html lang> and page title
   useEffect(() => {
     document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
     document.title = copy.metaTitle;
-    const timer = window.setTimeout(() => {
-      ScrollTrigger.refresh();
-    }, 120);
-    return () => window.clearTimeout(timer);
   }, [lang, copy.metaTitle]);
 
-  // Direct DOM progress bar update — ZERO React re-renders per scroll frame
-  const handleScrollProgress = useCallback((p: number) => {
-    if (headerProgressRef.current) {
-      headerProgressRef.current.style.transform = `scaleX(${p.toFixed(4)})`;
-    }
-    const nextScrolled = p > 0.012;
-    if (nextScrolled !== scrolledFlagRef.current) {
-      scrolledFlagRef.current = nextScrolled;
-      setIsScrolled(nextScrolled);
-    }
-  }, []);
+  // Kinetic glyph-scramble manifesto rotator in Hero (inspired by niceunderground Glyphs decode)
+  useEffect(() => {
+    const notes = copy.hero.scrambleNotes;
+    const target = notes[scrambleIdx % notes.length] || '';
+    let frame = 0;
+    const totalFrames = 18;
 
-  // Hero entrance choreography once preloader clears
-  useGSAP(
-    () => {
-      if (!bootDone) return;
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) return;
+    const decodeInterval = window.setInterval(() => {
+      frame++;
+      const resolvedCount = Math.floor((frame / totalFrames) * target.length);
+      let out = '';
+      for (let i = 0; i < target.length; i++) {
+        if (target[i] === ' ' || i < resolvedCount) {
+          out += target[i];
+        } else {
+          out += SCRAMBLE_GLYPHS[(i + frame) % SCRAMBLE_GLYPHS.length];
+        }
+      }
+      setScrambleText(out);
+      if (frame >= totalFrames) {
+        window.clearInterval(decodeInterval);
+      }
+    }, 34);
 
-      const tl = gsap.timeline({ defaults: { ease: 'power4.out' } });
-      tl.fromTo(
-        '.hero-eyebrow',
-        { opacity: 0, y: 14 },
-        { opacity: 1, y: 0, duration: 0.55 }
-      )
-        .fromTo(
-          '.hero-line-inner',
-          { yPercent: 112 },
-          { yPercent: 0, duration: 0.92, stagger: 0.085 },
-          '-=0.32'
-        )
-        .fromTo(
-          '.hero-lower-reveal',
-          { opacity: 0, y: 22 },
-          { opacity: 1, y: 0, duration: 0.7, stagger: 0.07 },
-          '-=0.52'
+    const nextTimer = window.setTimeout(() => {
+      setScrambleIdx((n) => (n + 1) % notes.length);
+    }, 4600);
+
+    return () => {
+      window.clearInterval(decodeInterval);
+      window.clearTimeout(nextTimer);
+    };
+  }, [copy.hero.scrambleNotes, scrambleIdx]);
+
+  // Scroll telemetry: Left vertical rail progress + Hero scroll-out blur softening + Active chapter tracking
+  const handleScrollProgress = useCallback(
+    (p: number) => {
+      if (railFillRef.current) {
+        railFillRef.current.style.transform = `scaleY(${p.toFixed(4)})`;
+      }
+
+      // mag28 Hero scroll-out softening (--hero-soften & --hero-fade)
+      if (heroRef.current) {
+        const vh = window.innerHeight || 900;
+        const y = window.scrollY;
+        const heroP = Math.max(0, Math.min(1, y / (vh * 0.85)));
+        heroRef.current.style.setProperty(
+          '--hero-soften',
+          `${(heroP * 3.4).toFixed(2)}px`
         );
-    },
-    { scope: heroRef, dependencies: [bootDone] }
-  );
-
-  // Editorial scroll triggers for light Magnesium chapters & timeline rows
-  useGSAP(
-    () => {
-      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-      const impactEl = impactRef.current;
-      const contactEl = contactRef.current;
-
-      const triggers: ScrollTrigger[] = [];
-
-      if (impactEl) {
-        triggers.push(
-          ScrollTrigger.create({
-            trigger: impactEl,
-            start: 'top 88%',
-            end: 'bottom 88%',
-            onEnter: () => {
-              setLightSurfaceCount((c) => c + 1);
-              setRobotBubble(copy.robot.thoughts.impact);
-            },
-            onEnterBack: () => setLightSurfaceCount((c) => c + 1),
-            onLeave: () => setLightSurfaceCount((c) => Math.max(0, c - 1)),
-            onLeaveBack: () => setLightSurfaceCount((c) => Math.max(0, c - 1)),
-          })
+        heroRef.current.style.setProperty(
+          '--hero-fade',
+          `${(1 - heroP * 0.45).toFixed(3)}`
         );
       }
 
-      if (contactEl) {
-        triggers.push(
-          ScrollTrigger.create({
-            trigger: contactEl,
-            start: 'top 88%',
-            end: 'bottom 10%',
-            onEnter: () => {
-              setLightSurfaceCount((c) => c + 1);
-              setRobotBubble(copy.robot.thoughts.contact);
-            },
-            onEnterBack: () => setLightSurfaceCount((c) => c + 1),
-            onLeave: () => setLightSurfaceCount((c) => Math.max(0, c - 1)),
-            onLeaveBack: () => setLightSurfaceCount((c) => Math.max(0, c - 1)),
-          })
-        );
-      }
-
-      if (!reduce) {
-        gsap.utils.toArray<HTMLElement>('.impact-story-row').forEach((row) => {
-          gsap.fromTo(
-            row,
-            { opacity: 0, y: 28 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.72,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top 86%',
-              },
-            }
-          );
-        });
-
-        gsap.utils.toArray<HTMLElement>('.timeline-row').forEach((row) => {
-          gsap.fromTo(
-            row,
-            { opacity: 0, y: 22 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.65,
-              ease: 'power3.out',
-              scrollTrigger: {
-                trigger: row,
-                start: 'top 88%',
-              },
-            }
-          );
-        });
-      }
-
-      return () => {
-        triggers.forEach((t) => t.kill());
+      // Detect active chapter for Perimeter HUD & W-01 thoughts
+      const vhMid = (window.innerHeight || 900) * 0.45;
+      const checkIn = (id: string) => {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.top <= vhMid && r.bottom >= vhMid;
       };
+
+      let nextChap: typeof activeChapter = 'main';
+      if (checkIn('contato')) nextChap = 'contact';
+      else if (checkIn('arsenal')) nextChap = 'wheel';
+      else if (checkIn('portal')) nextChap = 'portal';
+      else if (checkIn('dossies')) nextChap = 'dossiers';
+
+      if (nextChap !== activeChapterRef.current) {
+        activeChapterRef.current = nextChap;
+        setActiveChapter(nextChap);
+        if (nextChap === 'portal') setRobotThought(copy.robot.thoughts.portal);
+        else if (nextChap === 'wheel') setRobotThought(copy.robot.thoughts.wheel);
+        else if (nextChap === 'contact') setRobotThought(copy.robot.thoughts.contact);
+      }
     },
-    { scope: rootRef, dependencies: [lang] }
+    [copy.robot.thoughts.contact, copy.robot.thoughts.portal, copy.robot.thoughts.wheel]
   );
 
-  const handleActiveCardChange = useCallback((card: SystemCard) => {
-    setRobotBubble(card.robotComment);
+  const handleActiveDossier = useCallback((dossier: SystemDossier) => {
+    setRobotThought(dossier.robotComment);
   }, []);
 
-  const scrollToSection = useCallback((id: string) => {
+  const jumpTo = useCallback((id: string) => {
     const el = document.getElementById(id);
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -251,479 +237,384 @@ export default function ContinuousPortfolioPage() {
     try {
       await navigator.clipboard.writeText(CONTACT_EMAIL);
     } catch {
-      const textarea = document.createElement('textarea');
-      textarea.value = CONTACT_EMAIL;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
+      const ta = document.createElement('textarea');
+      ta.value = CONTACT_EMAIL;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
       document.execCommand('copy');
-      document.body.removeChild(textarea);
+      document.body.removeChild(ta);
     }
     setEmailCopied(true);
     window.setTimeout(() => setEmailCopied(false), 2600);
   };
 
-  // Duplicate marquee arrays 4x (two identical halves of 2x items) so -50% loops seamlessly on 4K displays
-  const marquee1Loop = useMemo(
-    () => [...copy.marquee1, ...copy.marquee1, ...copy.marquee1, ...copy.marquee1],
-    [copy.marquee1]
-  );
-  const marquee2Loop = useMemo(
-    () => [...copy.marquee2, ...copy.marquee2, ...copy.marquee2, ...copy.marquee2],
-    [copy.marquee2]
-  );
+  const railChapterLabel =
+    activeChapter === 'dossiers'
+      ? copy.hud.railDossiers
+      : activeChapter === 'portal'
+        ? copy.hud.railPortal
+        : activeChapter === 'wheel'
+          ? copy.hud.railWheel
+          : activeChapter === 'contact'
+            ? copy.hud.railContact
+            : copy.hud.railCover;
+
+  const filledBars = Math.max(0, Math.min(16, Math.round((bootPct / 100) * 16)));
+  const asciiBar =
+    '▓'.repeat(filledBars) + '░'.repeat(Math.max(0, 16 - filledBars));
 
   return (
     <SmoothScrollProvider onProgress={handleScrollProgress}>
-      <div ref={rootRef} id="top">
-        {/* Skippable Fast Editorial Boot Preloader */}
-        <AnimatePresence>
-          {!bootDone && (
-            <motion.div
-              className="preloader-overlay"
-              initial={{ y: 0 }}
-              exit={{ y: '-100%' }}
-              transition={{ duration: 0.56, ease: [0.16, 1, 0.3, 1] }}
-            >
-              <div className="preloader-top">
-                <span>{copy.preloaderTag}</span>
-                <button
-                  type="button"
-                  className="preloader-skip"
-                  onClick={skipPreloader}
-                >
-                  {copy.skipLabel} →
-                </button>
-              </div>
+      {/* Fixed Generative 3D Particle Swarm + Magnetic Difference Reticle Cursor */}
+      <ParticleFieldCanvas onHoldChange={setIsHoldingField} />
 
-              <div className="preloader-center">
-                <div className="preloader-counter">
-                  {String(bootPct).padStart(2, '0')}
-                  <span>%</span>
-                </div>
-                <p className="preloader-line">{copy.preloaderLine}</p>
+      {/* NICEUNDERGROUND BOOT TERMINAL PRELOADER */}
+      <AnimatePresence>
+        {!bootDone && (
+          <motion.div
+            className="nu-preloader"
+            initial={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.48, ease: [0.16, 1, 0.3, 1] }}
+          >
+            <div className="nu-preloader-top">
+              <div>
+                <span>{copy.preloader.realityLabel}</span>
+                <span className="nu-preloader-muted">{dateStr}</span>
               </div>
+              <div style={{ textAlign: 'right' }}>
+                <span style={{ fontVariantNumeric: 'tabular-nums' }}>
+                  {clockStr}
+                </span>
+                <span className="nu-preloader-muted">UTC-03:00</span>
+              </div>
+            </div>
 
-              <div className="preloader-bar-track">
+            <div className="nu-preloader-center">
+              <div className="nu-preloader-wordmark">werner.jacob</div>
+              <button
+                type="button"
+                className="nu-btn"
+                data-cursor="hover"
+                onClick={enterNow}
+              >
+                <span>
+                  {copy.preloader.enterBtn}
+                  <span className="nu-caret">_</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+              <span className="nu-preloader-hint">{copy.preloader.hint}</span>
+            </div>
+
+            <div className="nu-preloader-bottom">
+              <div className="nu-preloader-cmd">{copy.preloader.cmdPrompt}</div>
+              {copy.preloader.logs.map((line, idx) => (
                 <div
-                  className="preloader-bar-fill"
-                  style={{ transform: `scaleX(${bootPct / 100})` }}
-                />
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-
-        {/* Fixed Top Header with Live Status, Section Anchors, PT/EN Switch & Scroll Progress */}
-        <header className={`site-header ${isScrolled ? 'is-scrolled' : ''}`}>
-          <div className="header-brand">
-            <a
-              href="#top"
-              className="brand-mark"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('top');
-              }}
-            >
-              WERNER JACOB<span>.</span>
-            </a>
-            <div className="status-pill">
-              <span className="status-dot" aria-hidden="true" />
-              <span>{copy.nav.status}</span>
-            </div>
-          </div>
-
-          <nav className="header-nav" aria-label="Navegação principal">
-            <a
-              href="#sistemas"
-              className="nav-link"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('sistemas');
-              }}
-            >
-              {copy.nav.systems}
-            </a>
-            <a
-              href="#impacto"
-              className="nav-link"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('impacto');
-              }}
-            >
-              {copy.nav.impact}
-            </a>
-            <a
-              href="#trajetoria"
-              className="nav-link"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('trajetoria');
-              }}
-            >
-              {copy.nav.stack.trim()}
-            </a>
-            <a
-              href="#contato"
-              className="nav-link"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollToSection('contato');
-              }}
-            >
-              {copy.nav.contact}
-            </a>
-
-            <div className="lang-switch" role="group" aria-label="Idioma / Language">
-              <button
-                type="button"
-                className={`lang-btn ${lang === 'pt' ? 'active' : ''}`}
-                onClick={() => {
-                  setLang('pt');
-                  setRobotBubble(null);
-                }}
-                aria-pressed={lang === 'pt'}
-              >
-                PT
-              </button>
-              <button
-                type="button"
-                className={`lang-btn ${lang === 'en' ? 'active' : ''}`}
-                onClick={() => {
-                  setLang('en');
-                  setRobotBubble(null);
-                }}
-                aria-pressed={lang === 'en'}
-              >
-                EN
-              </button>
-            </div>
-          </nav>
-
-          <div className="header-progress-line" aria-hidden="true">
-            <div ref={headerProgressRef} className="header-progress-fill" />
-          </div>
-        </header>
-
-        <main>
-          {/* OPENING — FULL-BLEED OBSIDIAN HERO */}
-          <section
-            ref={heroRef}
-            className="hero-chapter"
-            data-theme-section="dark"
-          >
-            <div className="hero-arch-lines" aria-hidden="true" />
-
-            <div className="hero-headline-wrap">
-              <p className="hero-eyebrow">{copy.hero.eyebrow}</p>
-              <h1 className="hero-display">
-                <span className="hero-line-mask">
-                  <span className="hero-line-inner">{copy.hero.line1}</span>
-                </span>
-                <span className="hero-line-mask">
-                  <span className="hero-line-inner">{copy.hero.line2}</span>
-                </span>
-                <span className="hero-line-mask">
-                  <span className="hero-line-inner hero-accent">
-                    {copy.hero.line3Accent}
-                  </span>
-                </span>
-              </h1>
-            </div>
-
-            <div className="hero-lower-grid">
-              <div className="hero-lower-reveal">
-                <p className="hero-lead">{copy.hero.lead}</p>
-                <div className="hero-actions">
-                  <a
-                    href="#sistemas"
-                    className="btn-signal"
-                    onClick={(e) => {
-                      e.preventDefault();
-                      scrollToSection('sistemas');
-                    }}
-                  >
-                    <span>{copy.hero.ctaPrimary}</span>
-                    <span aria-hidden="true">↓</span>
-                  </a>
-                  <a
-                    href={WHATSAPP_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-hairline"
-                  >
-                    <span>{copy.hero.ctaSecondary}</span>
-                    <span aria-hidden="true">↗</span>
-                  </a>
+                  key={idx}
+                  style={{
+                    opacity: bootPct >= (idx + 1) * 22 ? 1 : 0.2,
+                  }}
+                >
+                  {line}
                 </div>
-              </div>
-
-              <div className="hero-stats-strip hero-lower-reveal">
-                {copy.hero.stats.map((st) => (
-                  <div key={st.label} className="hero-stat-item">
-                    <div className="hero-stat-value">{st.value}</div>
-                    <div className="hero-stat-label">{st.label}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-
-          {/* CONTINUOUS KINETIC MARQUEE RIBBON #1 */}
-          <div className="marquee-ribbon" aria-hidden="true">
-            <div className="marquee-track">
-              {marquee1Loop.map((item, idx) => (
-                <span key={`${item}-${idx}`} className="marquee-item">
-                  <span>{item}</span>
-                  <span className="marquee-star">✦</span>
-                </span>
               ))}
-            </div>
-          </div>
-
-          {/* CHAPTER 01 — PINNED HORIZONTAL SYSTEMS UNFOLD STAGE */}
-          <HorizontalSystemsStage
-            copy={copy.systemsSection}
-            onPinStateChange={setIsScanningCards}
-            onActiveCardChange={handleActiveCardChange}
-          />
-
-          {/* CHAPTER 02 — FULL-BLEED MAGNESIUM PAPER: EXECUTIVE MULTIPLICATION */}
-          <section
-            id="impacto"
-            ref={impactRef}
-            className="paper-chapter"
-            data-theme-section="light"
-          >
-            <p className="chapter-eyebrow">{copy.impactSection.chapter}</p>
-
-            <div className="impact-split">
-              <div className="impact-sticky-col">
-                <h2 className="impact-headline">
-                  {copy.impactSection.headline1}
-                  <span>{copy.impactSection.headline2}</span>
-                </h2>
-                <p className="impact-intro">{copy.impactSection.intro}</p>
+              <div className="nu-preloader-bar">
+                [{asciiBar}] {bootPct}%
               </div>
-
-              <div className="impact-stories-flow">
-                {copy.impactSection.stories.map((story) => (
-                  <article key={story.index} className="impact-story-row">
-                    <div className="story-meta">
-                      <span>/{story.index}</span>
-                      <span>•</span>
-                      <span>{story.tag}</span>
-                    </div>
-                    <h3 className="story-title">{story.headline}</h3>
-                    <span className="story-highlight-pill">
-                      {story.highlight}
-                    </span>
-                    <p className="story-body">{story.body}</p>
-                  </article>
-                ))}
-              </div>
+              {bootPct >= 100 && (
+                <div style={{ color: '#39ff70', marginTop: '2px' }}>
+                  {copy.preloader.readyLine}
+                </div>
+              )}
             </div>
-          </section>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
-          {/* CONTINUOUS GRAPHITE MARQUEE RIBBON #2 */}
-          <div className="marquee-ribbon is-dark" aria-hidden="true">
-            <div className="marquee-track">
-              {marquee2Loop.map((item, idx) => (
-                <span key={`${item}-${idx}`} className="marquee-item">
-                  <span>{item}</span>
-                  <span className="marquee-star" style={{ color: 'var(--signal)' }}>
-                    ◆
-                  </span>
-                </span>
-              ))}
-            </div>
-          </div>
+      {/* EDGE BLUR SCRIMS & 4-CORNER PERIMETER HUD (ZERO NAVBAR BOX) */}
+      <div className="hud-scrim-top" aria-hidden="true" />
+      <div className="hud-scrim-bottom" aria-hidden="true" />
 
-          {/* CHAPTER 03 — OBSIDIAN TECHNICAL MASTERY & VERIFIED TIMELINE */}
-          <section
-            id="trajetoria"
-            className="dark-chapter"
-            data-theme-section="dark"
-          >
-            <div className="section-header-wide">
-              <div>
-                <p className="chapter-eyebrow">{copy.stackSection.chapter}</p>
-                <h2 className="section-display">{copy.stackSection.headline}</h2>
-              </div>
-              <p className="section-sub">{copy.stackSection.sub}</p>
-            </div>
+      <header className="hud-top-bar">
+        <a
+          href="#top"
+          className={`hud-link ${activeChapter === 'main' ? 'is-active' : ''}`}
+          data-cursor="hover"
+          onClick={(e) => {
+            e.preventDefault();
+            jumpTo('top');
+          }}
+        >
+          {copy.hud.main}
+        </a>
 
-            <div className="stack-accordion-list">
-              {copy.stackSection.items.map((item, idx) => {
-                const isOpen = openStackIdx === idx;
-                return (
-                  <div
-                    key={item.index}
-                    className={`stack-row ${isOpen ? 'is-open' : ''}`}
-                  >
-                    <button
-                      type="button"
-                      className="stack-trigger"
-                      aria-expanded={isOpen}
-                      onClick={() => {
-                        setOpenStackIdx(isOpen ? -1 : idx);
-                        window.setTimeout(() => ScrollTrigger.refresh(), 280);
-                      }}
-                    >
-                      <span className="stack-row-num">/{item.index}</span>
-                      <span className="stack-row-title">
-                        {item.title}
-                        <span className="stack-row-sub">{item.subtitle}</span>
-                      </span>
-                      <span className="stack-toggle-icon" aria-hidden="true">
-                        +
-                      </span>
-                    </button>
+        <a
+          href="#dossies"
+          className={`hud-link ${activeChapter === 'dossiers' ? 'is-active' : ''}`}
+          data-cursor="hover"
+          onClick={(e) => {
+            e.preventDefault();
+            jumpTo('dossies');
+          }}
+        >
+          {copy.hud.dossiers}
+        </a>
 
-                    <AnimatePresence initial={false}>
-                      {isOpen && (
-                        <motion.div
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
-                          transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                          style={{ overflow: 'hidden' }}
-                        >
-                          <div className="stack-drawer">
-                            <p className="stack-drawer-copy">{item.summary}</p>
-                            <div className="stack-pills-wrap">
-                              {item.pills.map((pill) => (
-                                <span key={pill} className="stack-pill">
-                                  {pill}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-                );
-              })}
-            </div>
+        <a
+          href="#portal"
+          className={`hud-link hud-hide-sm ${activeChapter === 'portal' ? 'is-active' : ''}`}
+          data-cursor="hover"
+          onClick={(e) => {
+            e.preventDefault();
+            jumpTo('portal');
+          }}
+        >
+          {copy.hud.portal}
+        </a>
 
-            <div className="timeline-block">
-              <h3 className="timeline-heading">
-                {copy.stackSection.timelineTitle}
-              </h3>
-              <div>
-                {copy.stackSection.timeline.map((entry) => (
-                  <div key={entry.period + entry.role} className="timeline-row">
-                    <div className="timeline-period">{entry.period}</div>
-                    <div>
-                      <div className="timeline-role">{entry.role}</div>
-                      <span className="timeline-org">{entry.org}</span>
-                    </div>
-                    <p className="timeline-detail">{entry.detail}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
+        <a
+          href="#arsenal"
+          className={`hud-link hud-hide-sm ${activeChapter === 'wheel' ? 'is-active' : ''}`}
+          data-cursor="hover"
+          onClick={(e) => {
+            e.preventDefault();
+            jumpTo('arsenal');
+          }}
+        >
+          {copy.hud.wheel}
+        </a>
 
-          {/* CHAPTER 04 — DECISIVE CONTACT FINALE */}
-          <section
-            id="contato"
-            ref={contactRef}
-            className="contact-chapter"
-            data-theme-section="light"
-          >
-            <p className="chapter-eyebrow" style={{ color: '#c93b0b' }}>
-              {copy.contactSection.chapter}
-            </p>
-            <h2 className="contact-display">
-              {copy.contactSection.headline1}{' '}
-              <span>{copy.contactSection.headline2}</span>
-            </h2>
-            <p className="contact-lead">{copy.contactSection.lead}</p>
-
-            <button
-              type="button"
-              className="contact-giant-email"
-              onClick={handleCopyEmail}
-              aria-label={`${copy.contactSection.copyEmailLabel}: ${CONTACT_EMAIL}`}
-            >
-              <span className="giant-email-text">{CONTACT_EMAIL}</span>
-              <span className={`copy-badge ${emailCopied ? 'is-copied' : ''}`}>
-                {emailCopied
-                  ? `✓ ${copy.contactSection.copiedLabel}`
-                  : copy.contactSection.copyEmailLabel}
-              </span>
-            </button>
-
-            <div className="contact-links-bar">
-              <div className="contact-cta-group">
-                <a
-                  href={WHATSAPP_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-dark-solid"
-                >
-                  <span>{copy.contactSection.whatsappLabel}</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-                <a
-                  href={LINKEDIN_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-dark-outline"
-                >
-                  <span>LinkedIn</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-                <a
-                  href={GITHUB_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-dark-outline"
-                >
-                  <span>GitHub</span>
-                  <span aria-hidden="true">↗</span>
-                </a>
-              </div>
-
-              <p className="availability-line">
-                {copy.contactSection.availability}
-              </p>
-            </div>
-          </section>
-        </main>
-
-        <footer className="site-footer">
-          <span>
-            © {new Date().getFullYear()} WERNER JACOB ·{' '}
-            {lang === 'pt' ? 'CURITIBA, BRASIL' : 'CURITIBA, BRAZIL'}
-          </span>
-          <span>
-            NEXT.JS STATIC EXPORT · GSAP SCROLLTRIGGER · LENIS · W-01 AGENT
-          </span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
           <a
-            href="#top"
+            href="#contato"
+            className={`hud-link ${activeChapter === 'contact' ? 'is-active' : ''}`}
+            data-cursor="hover"
             onClick={(e) => {
               e.preventDefault();
-              scrollToSection('top');
+              jumpTo('contato');
             }}
           >
-            ↑ TOP
+            {copy.hud.contact}
           </a>
-        </footer>
 
-        {/* LIVING ROBOT COMPANION W-01 */}
-        <AgentRobotCompanion
-          copy={copy.robot}
-          isScanningCards={isScanningCards}
-          onLightSurface={onLightSurface}
-          externalBubbleText={robotBubble}
-          onJumpToContact={() => scrollToSection('contato')}
+          <div className="hud-lang-toggle" role="group" aria-label="Language">
+            <button
+              type="button"
+              className={`hud-lang-btn ${lang === 'pt' ? 'is-active' : ''}`}
+              data-cursor="hover"
+              onClick={() => setLang('pt')}
+            >
+              PT
+            </button>
+            <span style={{ opacity: 0.35 }}>/</span>
+            <button
+              type="button"
+              className={`hud-lang-btn ${lang === 'en' ? 'is-active' : ''}`}
+              data-cursor="hover"
+              onClick={() => setLang('en')}
+            >
+              EN
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Left Vertical Progress Telemetry Rail */}
+      <aside className="hud-rail-left" aria-hidden="true">
+        <div className="hud-rail-track">
+          <div ref={railFillRef} className="hud-rail-fill" />
+        </div>
+        <span className="hud-rail-label">{railChapterLabel}</span>
+      </aside>
+
+      {/* Right Vertical Copyright & Pulse Rail */}
+      <aside className="hud-rail-right" aria-hidden="true">
+        <span className="hud-rail-label">{copy.hud.copyright}</span>
+        <svg
+          className="hud-wave-svg"
+          width="14"
+          height="32"
+          viewBox="0 0 14 32"
+          fill="none"
+        >
+          <path
+            d="M 7 1 Q 13 8 7 16 Q 1 24 7 31"
+            stroke="currentColor"
+            strokeWidth="1.3"
+          />
+        </svg>
+      </aside>
+
+      {/* Bottom 4-Corner Perimeter Links */}
+      <footer className="hud-bottom-bar">
+        <a
+          href={GITHUB_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor="hover"
+        >
+          GITHUB ↗
+        </a>
+        <a
+          href={LINKEDIN_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor="hover"
+        >
+          LINKEDIN ↗
+        </a>
+        <a
+          href={WHATSAPP_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-cursor="hover"
+        >
+          WHATSAPP ↗
+        </a>
+        <button
+          type="button"
+          data-cursor="hover"
+          onClick={() => jumpTo('top')}
+        >
+          ↑ TOP
+        </button>
+      </footer>
+
+      {/* CONTINUOUS EXPERIMENTAL SCROLL JOURNEY */}
+      <main id="top">
+        {/* CHAPTER 00 — NICEUNDERGROUND PARTICLE VOID HERO */}
+        <section ref={heroRef} className="nu-hero">
+          <div className="nu-hero-top-meta">
+            <div>
+              <div className="nu-aka-name">{copy.hero.akaTop}</div>
+              <div className="nu-aka-sub">{copy.hero.akaSub}</div>
+              <div className="nu-scramble-readout" aria-live="polite">
+                {scrambleText}
+              </div>
+            </div>
+          </div>
+
+          <div className="nu-hero-statement">
+            <h1 className="nu-statement-title" data-robot-avoid="true">
+              <span className="nu-statement-line">{copy.hero.line1}</span>
+              <span className="nu-statement-line offset-1">
+                {copy.hero.line2}
+              </span>
+              <span className="nu-statement-line offset-2">
+                {copy.hero.line3}
+              </span>
+            </h1>
+          </div>
+
+          <div className="nu-hero-bottom-grid">
+            <div className="nu-hold-hint">
+              <span className="nu-hold-dot" aria-hidden="true" />
+              <span>
+                {isHoldingField ? copy.hero.holdingHint : copy.hero.holdHint}
+              </span>
+            </div>
+
+            <p className="nu-hero-bio" data-robot-avoid="true">
+              {copy.hero.bio}
+            </p>
+          </div>
+        </section>
+
+        {/* CHAPTER 01 — MAG28 STACKED FOLDER-TAB DOSSIERS (.service-stack) */}
+        <MagServiceStack
+          copy={copy.dossiersSection}
+          onActiveDossier={handleActiveDossier}
+          onModalToggle={setModalOpen}
         />
-      </div>
+
+        {/* CHAPTER 02 — MAG28 STICKY GOLD ZOOM-THROUGH PORTAL */}
+        <ZoomPortalSection copy={copy.portalSection} />
+
+        {/* CHAPTER 03 — NICEUNDERGROUND/WORK OPTICAL BARREL DRUM */}
+        <UndergroundWorkWheel copy={copy.wheelSection} />
+
+        {/* CHAPTER 04 — DIRECT TRANSMISSION CONTACT FINALE */}
+        <section id="contato" className="nu-contact-section">
+          <div>
+            <p className="mag-kicker">{copy.contactSection.kicker}</p>
+            <h2 className="nu-contact-headline" data-robot-avoid="true">
+              {copy.contactSection.line1}
+              <span>{copy.contactSection.line2}</span>
+            </h2>
+            <p className="nu-contact-lead">{copy.contactSection.lead}</p>
+          </div>
+
+          <button
+            type="button"
+            className="nu-giant-email-btn"
+            data-cursor="hover"
+            data-robot-avoid="true"
+            onClick={handleCopyEmail}
+          >
+            <span className="nu-giant-email-txt">{CONTACT_EMAIL}</span>
+            <span className="nu-yellow-label">
+              {emailCopied
+                ? `✓ ${copy.contactSection.copiedHint}`
+                : copy.contactSection.copyHint}
+            </span>
+          </button>
+
+          <div className="nu-contact-actions">
+            <div className="nu-btn-row">
+              <a
+                href={WHATSAPP_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nu-btn"
+                data-cursor="hover"
+              >
+                <span>
+                  {copy.contactSection.whatsappBtn}
+                  <span className="nu-caret">_</span>
+                </span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <a
+                href={LINKEDIN_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nu-btn"
+                data-cursor="hover"
+              >
+                <span>{copy.contactSection.linkedinBtn}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="nu-btn"
+                data-cursor="hover"
+              >
+                <span>{copy.contactSection.githubBtn}</span>
+                <span aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <p className="nu-availability">
+              {copy.contactSection.availability}
+            </p>
+          </div>
+        </section>
+      </main>
+
+      {/* AUTONOMOUS VIEWPORT-WALKING ROBOT COMPANION W-01 */}
+      <WalkingRobotCompanion
+        copy={copy.robot}
+        isBlocked={modalOpen || !bootDone}
+        externalThought={robotThought}
+        onJumpToContact={() => jumpTo('contato')}
+      />
     </SmoothScrollProvider>
   );
 }

@@ -1,36 +1,52 @@
 import type { Metadata } from 'next';
-import { Barlow_Condensed, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import localFont from 'next/font/local';
 import './globals.css';
 
-const displayFont = Barlow_Condensed({
-  subsets: ['latin', 'latin-ext'],
-  weight: ['700', '800', '900'],
-  variable: '--font-display',
+const archivoFont = localFont({
+  src: '../fonts/ArchivoBlack-Regular.woff2',
+  weight: '400',
+  variable: '--font-archivo',
   display: 'swap',
 });
 
-const sansFont = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700'],
-  variable: '--font-sans',
+const groteskFont = localFont({
+  src: '../fonts/SpaceGrotesk-Variable.woff2',
+  weight: '400 700',
+  variable: '--font-grotesk',
   display: 'swap',
 });
 
-const monoFont = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
+const monoFont = localFont({
+  src: [
+    { path: '../fonts/IBMPlexMono-Regular.woff2', weight: '400', style: 'normal' },
+    { path: '../fonts/IBMPlexMono-Medium.woff2', weight: '500', style: 'normal' },
+  ],
   variable: '--font-mono',
   display: 'swap',
 });
 
+const sansFont = localFont({
+  src: '../fonts/PlusJakartaSans-Variable.woff2',
+  weight: '300 700',
+  variable: '--font-sans',
+  display: 'swap',
+});
+
+const handFont = localFont({
+  src: '../fonts/Caveat-Variable.woff2',
+  weight: '600 700',
+  variable: '--font-hand',
+  display: 'swap',
+});
+
 export const metadata: Metadata = {
-  title: 'Werner Jacob — Arquiteto de Sistemas Agênticos & Engenheiro Sênior de IA',
+  title: 'Werner Jacob — Agentic Systems Architect & Senior AI Engineer',
   description:
     'Arquiteto de Sistemas Agênticos, Engenheiro Sênior de Automação com IA & Infraestrutura. Agentes LLM, LlamaIndex, RAG, MCP, Go, Python e Next.js desde 2022.',
   openGraph: {
     title: 'Werner Jacob — Agentic Systems Architect & Senior AI Engineer',
     description:
-      'Production multi-agent architectures, pure Go binaries (~16 MiB RAM), MCP servers, hybrid RAG, local neural voice cloning, and executive AI enablement.',
+      'Production multi-agent architectures, pure Go binaries (~16.3 MiB RAM), MCP servers, hybrid RAG, local neural voice cloning, and executive AI enablement.',
     type: 'website',
   },
 };
@@ -43,12 +59,9 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${displayFont.variable} ${sansFont.variable} ${monoFont.variable}`}
+      className={`${archivoFont.variable} ${groteskFont.variable} ${monoFont.variable} ${sansFont.variable} ${handFont.variable}`}
     >
-      <body>
-        <div className="site-grain" aria-hidden="true" />
-        {children}
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

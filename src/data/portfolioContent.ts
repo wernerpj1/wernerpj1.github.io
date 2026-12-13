@@ -1,15 +1,17 @@
 export type Lang = 'pt' | 'en';
 
-export interface SystemCard {
+export interface SystemDossier {
   id: string;
-  index: string;
+  no: string;
+  tabColor: string;
+  tabTextColor: string;
+  inverse: boolean;
   title: string;
   category: string;
-  accent: string;
-  surfaceTint: string;
-  metricBig: string;
-  metricLabel: string;
+  metricBadge: string;
   summary: string;
+  diveLabel: string;
+  diveExtra: string;
   architecture: string[];
   telemetry: { label: string; value: string }[];
   terminalLines: string[];
@@ -24,10 +26,13 @@ export interface EnablementStory {
   body: string;
 }
 
-export interface StackChapter {
-  index: string;
-  title: string;
-  subtitle: string;
+export interface WheelDomainItem {
+  id: string;
+  wheelTitle: string;
+  yellowLabel: string;
+  tiltDeg: number;
+  previewMetric: string;
+  previewSub: string;
   summary: string;
   pills: string[];
 }
@@ -41,76 +46,94 @@ export interface TimelineEntry {
 
 export interface PortfolioCopy {
   metaTitle: string;
-  metaDescription: string;
-  preloaderTag: string;
-  preloaderLine: string;
-  skipLabel: string;
-  nav: {
-    systems: string;
-    impact: string;
-    stack: string;
+  preloader: {
+    realityLabel: string;
+    cmdPrompt: string;
+    logs: string[];
+    readyLine: string;
+    enterBtn: string;
+    hint: string;
+  };
+  hud: {
+    main: string;
+    dossiers: string;
+    portal: string;
+    wheel: string;
     contact: string;
-    status: string;
+    railCover: string;
+    railDossiers: string;
+    railPortal: string;
+    railWheel: string;
+    railContact: string;
+    copyright: string;
+    signalLabel: string;
   };
   hero: {
-    eyebrow: string;
+    akaTop: string;
+    akaSub: string;
+    scrambleNotes: string[];
     line1: string;
     line2: string;
-    line3Accent: string;
+    line3: string;
+    bio: string;
+    holdHint: string;
+    holdingHint: string;
+    scrollCue: string;
+  };
+  dossiersSection: {
+    codeRibbon1: string;
+    codeRibbon2: string;
+    strokedWord: string;
+    solidWord: string;
+    kicker: string;
+    closeModalLabel: string;
+    archHeading: string;
+    telemetryHeading: string;
+    terminalHeading: string;
+    cards: SystemDossier[];
+  };
+  portalSection: {
+    kicker: string;
+    splitLeft: string;
+    strikeWord: string;
+    splitRight: string;
+    handwrittenNote: string;
     lead: string;
-    ctaPrimary: string;
-    ctaSecondary: string;
-    scrollHint: string;
-    stats: { value: string; label: string }[];
-  };
-  marquee1: string[];
-  systemsSection: {
-    chapter: string;
-    headline: string;
-    sub: string;
-    scrollLockHint: string;
-    cards: SystemCard[];
-  };
-  impactSection: {
-    chapter: string;
-    headline1: string;
-    headline2: string;
-    intro: string;
+    authorRole: string;
     stories: EnablementStory[];
   };
-  marquee2: string[];
-  stackSection: {
-    chapter: string;
-    headline: string;
-    sub: string;
-    items: StackChapter[];
-    timelineTitle: string;
+  wheelSection: {
+    kicker: string;
+    hint: string;
+    items: WheelDomainItem[];
+    timelineHeading: string;
     timeline: TimelineEntry[];
   };
   contactSection: {
-    chapter: string;
-    headline1: string;
-    headline2: string;
+    kicker: string;
+    line1: string;
+    line2: string;
     lead: string;
     availability: string;
-    copyEmailLabel: string;
-    copiedLabel: string;
-    whatsappLabel: string;
+    copyHint: string;
+    copiedHint: string;
+    whatsappBtn: string;
+    linkedinBtn: string;
+    githubBtn: string;
   };
   robot: {
     name: string;
     role: string;
     states: {
       idle: string;
-      exploring: string;
-      scanning: string;
-      mentor: string;
+      walking: string;
+      inspecting: string;
       dragging: string;
+      resting: string;
     };
     panelTitle: string;
     panelSubtitle: string;
-    thoughtLabel: string;
-    meters: { focus: string; synergy: string; fps: string };
+    meters: { energy: string; context: string; curiosity: string };
     actions: {
       pitch: string;
       stack: string;
@@ -119,14 +142,17 @@ export interface PortfolioCopy {
     };
     thoughts: {
       welcome: string;
+      walking1: string;
+      walking2: string;
       dragged: string;
       pitch: string;
       stack: string;
       boost: string;
-      impact: string;
+      dossiers: string;
+      portal: string;
+      wheel: string;
       contact: string;
     };
-    memoriesTitle: string;
     dragHint: string;
   };
 }
@@ -134,65 +160,79 @@ export interface PortfolioCopy {
 export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
   pt: {
     metaTitle: 'Werner Jacob — Arquiteto de Sistemas Agênticos & Engenheiro Sênior de IA',
-    metaDescription:
-      'Arquiteto de Sistemas Agênticos e Engenheiro Sênior de Automação com IA & Infraestrutura. Construindo agentes com tool calling, RAG, MCP e sistemas em Go, Python e Next.js desde 2022.',
-    preloaderTag: 'WERNER.OS // ARQUITETURA AGÊNTICA',
-    preloaderLine: 'AGENTES REAIS. BINÁRIOS ENXUTOS. IMPACTO EM PRODUÇÃO.',
-    skipLabel: 'Pular intro',
-    nav: {
-      systems: 'Sistemas',
-      impact: 'Impacto',
-      stack: ' Domínio',
-      contact: 'Contato',
-      status: 'CURITIBA & REMOTO GLOBAL',
+    preloader: {
+      realityLabel: 'TIME ON REALITY // CURITIBA',
+      cmdPrompt: 'werner@brain:~$ ./boot --agentic-architecture',
+      logs: [
+        '[ OK ] AGENTES LOCAIS + LLAMAINDEX DESDE 2022',
+        '[ OK ] 117 SKILLS MODULARES · 14 SERVIDORES MCP',
+        '[ OK ] BINÁRIOS GO PURO (~16.3 MiB RAM 24/7)',
+        '[ OK ] MULTIPLICAÇÃO EXECUTIVA & VMS CRÍTICAS',
+      ],
+      readyLine: '[ OK ] SISTEMA PRONTO — PRESSIONE ENTER',
+      enterBtn: 'ENTRAR',
+      hint: 'EXPERIÊNCIA INTERATIVA · SCROLL + ÁUDIO VISUAL',
+    },
+    hud: {
+      main: 'MAIN',
+      dossiers: 'DOSSIÊS (05)',
+      portal: 'MULTIPLICAÇÃO',
+      wheel: 'ARSENAL',
+      contact: 'CONTATO',
+      railCover: '00 // CAMPO',
+      railDossiers: '01 // DOSSIÊS',
+      railPortal: '02 // PORTAL',
+      railWheel: '03 // RODA ÓPTICA',
+      railContact: '04 // SINAL',
+      copyright: '© 2026 WERNER JACOB — CURITIBA / GLOBAL',
+      signalLabel: 'AGENT.PULSE',
     },
     hero: {
-      eyebrow: 'ARQUITETO DE SISTEMAS AGÊNTICOS · ENGENHEIRO SÊNIOR DE IA & INFRA',
-      line1: 'ARQUITETURA',
-      line2: 'AGÊNTICA.',
-      line3Accent: 'EM PRODUÇÃO.',
-      lead:
-        'Enquanto o mercado apenas conversava com prompts, construo agentes com modelos locais, LlamaIndex, RAG, conectores MCP próprios e plataformas em Go, Python e Next.js desde 2022 — somando engenharia 24/7 em VPS à multiplicação de líderes e equipes.',
-      ctaPrimary: 'Explorar Sistemas',
-      ctaSecondary: 'Falar no WhatsApp',
-      scrollHint: 'ROLE PARA DESTRAVAR OS CAPÍTULOS',
-      stats: [
-        { value: '2022', label: 'Agentes, LlamaIndex & LLMs Locais' },
-        { value: '100+', label: 'Skills Modulares Orquestradas' },
-        { value: '14+', label: 'Conectores MCP Auditados' },
-        { value: '~16 MiB', label: 'RAM em Produção 24/7 (Go Puro)' },
+      akaTop: 'werner jacob',
+      akaSub: 'arquiteto agêntico · eng. sênior de ia & infra',
+      scrambleNotes: [
+        'IA É MATÉRIA-PRIMA DE ENGENHARIA, NÃO ATALHO DE CHAT',
+        'ORÇAMENTO ESTRITO DE CONTEXTO · ZERO SEGREDOS EM TEXTO',
+        'DESDE 2022: LLMS LOCAIS -> LLAMAINDEX -> MCP -> GO 24/7',
       ],
+      line1: 'SISTEMAS AGÊNTICOS',
+      line2: 'QUE RODAM EM CÓDIGO,',
+      line3: 'DADOS E PESSOAS.',
+      bio: 'Construindo agentes autônomos com tool-calling, RAG híbrido, conectores MCP próprios, clonagem neural de voz e plataformas em Go, Python e Next.js desde 2022 — somando rigor de VMs críticas à multiplicação real de equipes.',
+      holdHint: 'SEGURE O CLIQUE PARA EXPANDIR O CAMPO, SOLTE',
+      holdingHint: 'CAMPO QUÂNTICO EXPANDIDO // SOLTE PARA CONDENSAR',
+      scrollCue: 'ROLE PARA EMPILHAR OS DOSSIÊS',
     },
-    marquee1: [
-      'SISTEMAS AGÊNTICOS',
-      'PROTOCOLO MCP',
-      'GO HEXAGONAL ZERO-CGO',
-      'RAG HÍBRIDO FTS5',
-      'CLONAGEM DE VOZ LOCAL',
-      'VÍDEO EM CÓDIGO',
-      'AI ENABLEMENT EXECUTIVO',
-    ],
-    systemsSection: {
-      chapter: '01 / SISTEMAS CONSTRUÍDOS & EM OPERAÇÃO',
-      headline: 'ENGENHARIA QUE RODA DE VERDADE.',
-      sub: 'Continue rolando para baixo: o palco trava e revela cada plataforma lado a lado antes de seguir viagem.',
-      scrollLockHint: 'SCROLL TRAVADO · DESLIZANDO SISTEMAS →',
+    dossiersSection: {
+      codeRibbon1:
+        'const brain = await werner.sync({ skills: 117, mcpServers: 14, rootBudgetChars: 6000, secretsInPlaintext: 0 });',
+      codeRibbon2:
+        'go build -ldflags="-s -w" ./cmd/elux // single static binary · zero CGO · 16.3 MiB live VPS RAM · AES-256-GCM ->',
+      strokedWord: 'SISTEMAS',
+      solidWord: 'EM PRODUÇÃO',
+      kicker: '01 // ARQUIVOS EMPILHADOS EM OPERAÇÃO REAL',
+      closeModalLabel: '[ESC] FECHAR',
+      archHeading: 'ARQUITETURA & STACK',
+      telemetryHeading: 'TELEMETRIA VERIFICADA',
+      terminalHeading: 'EXECUÇÃO EM PRODUÇÃO',
       cards: [
         {
           id: 'werneros',
-          index: '01',
-          title: 'WERNER.OS & SEGUNDO CÉREBRO',
+          no: '01',
+          tabColor: '#39ff70',
+          tabTextColor: '#070707',
+          inverse: false,
+          title: 'WERNER.OS & BRAIN',
           category: 'SISTEMA OPERACIONAL COGNITIVO MULTI-AGENTE',
-          accent: '#FF551A',
-          surfaceTint: 'rgba(255, 85, 26, 0.08)',
-          metricBig: '100+ SKILLS',
-          metricLabel: 'Orçamento estrito de 6.000 chars na raiz · Zero degradação de contexto',
+          metricBadge: '117 SKILLS · 14 MCPs',
           summary:
-            'Engine próprio (CLI + sincronizador determinístico) que governa memória, tarefas, cofre DPAPI/AES-256-GCM, 14+ servidores MCP com privilégio mínimo e rotinas autônomas headless entre Claude Code, Codex e Gemini.',
+            'Engine próprio (CLI + sincronizador determinístico) que governa memória, tarefas, cofre DPAPI/AES-256-GCM, 14+ servidores MCP auditados com privilégio mínimo e rotinas autônomas headless entre Claude Code, Codex e Gemini sem estourar 6.000 chars na raiz.',
+          diveLabel: '01 Mergulhar',
+          diveExtra: '. Literalmente',
           architecture: ['CLI Engine', '14+ MCP Servers', 'Progressive Disclosure', 'Headless Routines', 'DPAPI Vault'],
           telemetry: [
-            { label: 'SKILLS ATIVAS', value: '117 catalogadas' },
-            { label: 'CONECTORES MCP', value: '14 verificados' },
+            { label: 'SKILLS CATALOGADAS', value: '117 modulares' },
+            { label: 'CONECTORES MCP', value: '14 auditados' },
             { label: 'SEGREDOS EM TEXTO', value: '0 (100% Cofre)' },
           ],
           terminalLines: [
@@ -201,321 +241,385 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
             '✓ 14 conectores MCP auditados (readonly / escopo mínimo)',
             '✓ Rotinas headless sincronizadas: Claude · Codex · Gemini',
           ],
-          robotComment: 'Eu moro numa arquitetura inspirada no WernerOS: contexto limpo, zero segredo vazado e +100 skills sob demanda!',
+          robotComment: 'Dossiê 01! Eu nasci inspirado no WernerOS: contexto limpo, cofre criptografado e 117 skills!',
         },
         {
           id: 'elux',
-          index: '02',
-          title: 'ELUX — AUTONOMOUS WHATSAPP CRM',
-          category: 'PLATAFORMA MULTI-TENANT DE VENDAS & ATENDIMENTO IA',
-          accent: '#2EE59D',
-          surfaceTint: 'rgba(46, 229, 157, 0.07)',
-          metricBig: 'GO PURO',
-          metricLabel: 'Binário único sem CGO · Arquitetura Hexagonal · 69+ testes automatizados',
+          no: '02',
+          tabColor: '#ff8a7a',
+          tabTextColor: '#070707',
+          inverse: true,
+          title: 'ELUX WHATSAPP CRM',
+          category: 'PLATAFORMA MULTI-TENANT EM GO PURO (ZERO CGO)',
+          metricBadge: 'GO PURO · META CLOUD API',
           summary:
-            'CRM conversacional multi-empresa operando tanto WhatsApp Cloud API Oficial da Meta quanto conexões QR, com Inbox SSE em tempo real, RAG híbrido SQLite WAL/FTS5, failover automático Claude ↔ Gemini, disparo de vídeo por etapa do Kanban e voz neural.',
+            'CRM conversacional multi-empresa em binário único Go (arquitetura hexagonal, 69+ testes), operando WhatsApp Cloud API Oficial da Meta e QR simultâneos, Inbox SSE em tempo real, RAG híbrido SQLite WAL/FTS5, failover Claude ↔ Gemini e disparo de vídeo por etapa.',
+          diveLabel: '02 Mergulhar',
+          diveExtra: '. Literalmente',
           architecture: ['Go Hexagonal', 'SQLite WAL/FTS5', 'Meta Cloud API', 'AES-256-GCM', 'Multi-LLM Failover'],
           telemetry: [
-            { label: 'ARQUITETURA', value: 'Binário Único Go' },
-            { label: 'CANAIS', value: 'Cloud API + QR Sync' },
+            { label: 'RUNTIME', value: 'Binário Único Go' },
+            { label: 'DRIVERS WHATSAPP', value: 'Meta Cloud + QR' },
             { label: 'CRIPTOGRAFIA', value: 'AES-256-GCM por AAD' },
           ],
           terminalLines: [
             'elux serve --env=production',
             '✓ Canal Oficial Meta Cloud API + HMAC-SHA256 verificados',
-            '✓ RAG FTS5 + StageMedia Video Engine prontos',
+            '✓ RAG FTS5 + StageMedia Video Engine ativos',
             '✓ Failover automático: cli-claude -> gemini-reserve (0 downtime)',
           ],
-          robotComment: 'Olha o Elux: binário único em Go puro, API Oficial da Meta, vídeo automático por etapa do funil e cofre AES-256-GCM!',
+          robotComment: 'Dossiê 02: Elux em Go puro sem CGO, API Oficial da Meta e vídeo automático por coluna do Kanban!',
         },
         {
           id: 'allinone',
-          index: '03',
-          title: 'ALL-IN-ONE — NEWSROOM 24/7',
-          category: 'MOTOR EDITORIAL & MÍDIA AUTÔNOMA MULTI-MARCA',
-          accent: '#FFB020',
-          surfaceTint: 'rgba(255, 176, 32, 0.07)',
-          metricBig: '16.3 MiB',
-          metricLabel: 'Consumo real de RAM combinada (serve + worker) rodando 24/7 em VPS Linux',
+          no: '03',
+          tabColor: '#ff59bf',
+          tabTextColor: '#070707',
+          inverse: false,
+          title: 'ALL-IN-ONE 16.3 MiB',
+          category: 'NEWSROOM AUTÔNOMA 24/7 & RENDER DE MÍDIA',
+          metricBadge: '16.3 MiB RAM NA VPS',
           summary:
-            'Plataforma enxuta (~18 MB) atrás de Caddy 2 (HTTPS/HSTS/CSP) que monitora feeds internacionais, redige com fonte primária, passa por agente revisor independente, renderiza carrosséis/Reels programáticos e publica em WordPress, Next.js e redes.',
+            'Plataforma editorial autônoma (~18 MB estático) rodando 24/7 em VPS Linux com apenas ~16,3 MiB de RAM combinada atrás de Caddy 2 (HTTPS/HSTS/CSP): monitora fontes, redige, submete a agente revisor independente, renderiza Reels em HyperFrames e publica.',
+          diveLabel: '03 Mergulhar',
+          diveExtra: '. Literalmente',
           architecture: ['Go + SQLite', 'Caddy 2 Hardened', 'HyperFrames MP4', 'Google OAuth 2.0', 'Signed HMAC Media'],
           telemetry: [
-            { label: 'MEMÓRIA EM VPS', value: '~16,3 MiB RAM' },
-            { label: 'TAMANHO BINÁRIO', value: '~18 MB estático' },
-            { label: 'SEGURANÇA WEB', value: 'OAuth + CSRF + CSP' },
+            { label: 'MEMÓRIA EM VPS', value: '~16,3 MiB RAM total' },
+            { label: 'BINÁRIO ESTÁTICO', value: '~18 MB' },
+            { label: 'BLINDAGEM WEB', value: 'OAuth + CSRF + CSP' },
           ],
           terminalLines: [
             'systemctl status allinone allinone-worker',
-            '● active (running) — memory: 16.3 MiB total',
+            '● active (running) — memory: 16.3 MiB combined',
             '✓ Radar RSS/Social -> Redator -> Portão Revisor Independente',
             '✓ Render HyperFrames 9:16 + Publicação Omnichannel OK',
           ],
-          robotComment: '16,3 MiB de RAM pra rodar servidor web + worker autônomo 24/7 na VPS! Enquanto outros gastam 2 GB num container vazio.',
+          robotComment: '16,3 MiB de RAM pra servidor web + worker autônomo 24/7! Isso é engenharia enxuta na veia.',
         },
         {
           id: 'voicestudio',
-          index: '04',
-          title: 'VOICE STUDIO & MULTIMODAL VIDEO',
-          category: 'CLONAGEM NEURAL LOCAL & VÍDEOS EXPLICATIVOS EM CÓDIGO',
-          accent: '#38BDF8',
-          surfaceTint: 'rgba(56, 189, 248, 0.07)',
-          metricBig: 'QWEN + GEMINI',
-          metricLabel: 'Síntese neural local GPU/CPU + Estúdio de vídeos explicativos para diretorias',
+          no: '04',
+          tabColor: '#ffd900',
+          tabTextColor: '#070707',
+          inverse: true,
+          title: 'VOICE & VIDEO STUDIO',
+          category: 'CLONAGEM NEURAL LOCAL & VÍDEOS EM CÓDIGO',
+          metricBadge: 'QWEN3-TTS + GEMINI + REMOTION',
           summary:
-            'App desktop e API local em Python unindo clonagem de voz (Qwen3-TTS com gestão resiliente de VRAM/FP32) e transcrição Faster Whisper a um estúdio web com Gemini TTS (escolha de voz e tom) + HyperFrames, Remotion, OpenScreen e FFmpeg.',
+            'Suíte Python local unindo clonagem neural de voz (Qwen3-TTS GPU/CPU sem NaN/OOM) e Faster Whisper a um estúdio web com Gemini TTS (seleção de voz e tom executivo) integrado a HyperFrames, Remotion, OpenScreen e FFmpeg para vídeos de diretoria.',
+          diveLabel: '04 Mergulhar',
+          diveExtra: '. Literalmente',
           architecture: ['Python + Qwen3-TTS', 'Faster Whisper', 'Gemini TTS Tone', 'HyperFrames & Remotion', 'FFmpeg Pipeline'],
           telemetry: [
             { label: 'IDIOMAS VOZ/ASR', value: 'PT-BR · EN-US · ES' },
-            { label: 'CUSTO POR MINUTO', value: 'R$ 0 (Local/Free)' },
-            { label: 'SAÍDA DE VÍDEO', value: 'HTML/React -> MP4' },
+            { label: 'CUSTO MARGINAL', value: 'R$ 0 (Local / Free)' },
+            { label: 'PIPELINE VÍDEO', value: 'HTML/React -> MP4' },
           ],
           terminalLines: [
             'POST http://127.0.0.1:5050/synthesize { voice: "custom", lang: "EN" }',
-            '✓ CUDA/CPU fallback validado sem NaN/OOM',
+            '✓ CUDA/CPU FP32 fallback validado com zero crash',
             '✓ Gemini TTS (voz + tom executivo) -> HyperFrames + FFmpeg MP4',
-            '✓ Vídeo explicativo pronto para apresentação de diretoria',
+            '✓ Vídeo explicativo pronto para diretoria em minutos',
           ],
-          robotComment: 'Esse estúdio de Gemini TTS + vídeo em código fez tanto sucesso que 3 gerentes pediram demonstração em menos de 24 horas!',
+          robotComment: 'Esse estúdio de Gemini TTS + vídeo em código gerou fila de 3 gerentes em menos de 24h!',
         },
         {
           id: 'quantml',
-          index: '05',
-          title: 'PREDICTIVE ML & ARBITRAGE',
-          category: 'REDES NEURAIS, RANDOM FOREST & SPREAD EM TEMPO REAL',
-          accent: '#A78BFA',
-          surfaceTint: 'rgba(167, 139, 250, 0.07)',
-          metricBig: '70 / 30 SPLIT',
-          metricLabel: 'Treino vs. Validação em séries históricas da Bolsa + Monitor Cripto',
+          no: '05',
+          tabColor: '#38bdf8',
+          tabTextColor: '#070707',
+          inverse: false,
+          title: 'PREDICTIVE ML 70/30',
+          category: 'RANDOM FOREST VS. REDES NEURAIS & ARBITRAGEM',
+          metricBadge: '70% TREINO / 30% VALIDAÇÃO',
           summary:
-            'Modelagem preditiva em Python comparando Redes Neurais e ensembles de árvore para prever direção de ativos na bolsa — onde o Random Forest atingiu a maior fidelidade ao movimento real (isolando acerto direcional vs. janela horária) — além de bot de spread Mercado Bitcoin × Binance.',
-          architecture: ['Python ML', 'Random Forest', 'Neural Networks', '70/30 Backtest', 'Exchange Spread API'],
+            'Modelagem preditiva comparando Redes Neurais e ensembles de árvore em séries históricas da Bolsa — onde o Random Forest atingiu a maior fidelidade direcional nos 30% de teste (isolando com rigor acerto de movimento vs. janela horária) — mais monitor Mercado Bitcoin × Binance.',
+          diveLabel: '05 Mergulhar',
+          diveExtra: '. Literalmente',
+          architecture: ['Python ML', 'Random Forest', 'Neural Networks', '70/30 Out-of-Sample', 'Crypto Spread Live'],
           telemetry: [
-            { label: 'MELHOR MODELO', value: 'Random Forest' },
-            { label: 'PARTIÇÃO DADOS', value: '70% Treino / 30% Val' },
-            { label: 'ARBITRAGEM', value: 'MB × Binance Live' },
+            { label: 'MELHOR ENSEMBLE', value: 'Random Forest' },
+            { label: 'PARTIÇÃO ESTRITA', value: '70% Train / 30% Test' },
+            { label: 'ARBITRAGEM LIVE', value: 'MB × Binance API' },
           ],
           terminalLines: [
             'python train_market_direction.py --split 0.70 --compare nn,rf',
-            '✓ Dataset: 70% train / 30% out-of-sample validation',
-            '✓ Random Forest superou Rede Neural na direção da tendência',
-            '✓ Diagnóstico honesto: alta precisão direcional, lag na janela horária',
+            '✓ Out-of-sample split: 70% treino / 30% conferência cega',
+            '✓ Random Forest superou Rede Neural na direção do movimento',
+            '✓ Diagnóstico honesto: alta precisão direcional, lag temporal isolado',
           ],
-          robotComment: 'Engenheiro de verdade não mente métrica: testou Rede Neural vs Random Forest em 70/30 e isolou direção vs timing!',
+          robotComment: 'Cientista honesto não maquia backtest: 70/30 cego separando direção do movimento vs horário!',
         },
       ],
     },
-    impactSection: {
-      chapter: '02 / MULTIPLICAÇÃO EXECUTIVA & PIONEIRISMO',
-      headline1: 'NÃO SÓ CONSTRUO.',
-      headline2: 'MULTIPLICO EQUIPES.',
-      intro:
-        'A verdadeira senioridade aparece quando você pega problemas complexos de infraestrutura e negócios e transforma pessoas não-técnicas em criadores autônomos de tecnologia.',
+    portalSection: {
+      kicker: '02 // PORTAL DE MULTIPLICAÇÃO EXECUTIVA',
+      splitLeft: 'UM',
+      strikeWord: 'TÉCNICO',
+      splitRight: 'MULTIPLICADOR DE IA.',
+      handwrittenNote: 'ok, arquiteto que faz gestores criarem sistemas!',
+      lead: 'Senioridade real é manter VMs críticas de pé e, nas janelas livres, transformar líderes não-técnicos em criadores autônomos de software.',
+      authorRole: '→ Werner Jacob · Arquiteto Agêntico & Técnico Sênior de Infra',
       stories: [
         {
           index: '01',
           tag: 'GESTÃO PÚBLICA MUNICIPAL · EFEITO VIRAL EM < 24H',
-          headline: 'Um gestor sem saber programar entregou 4 sistemas internos + 1 projeto extra.',
+          headline: 'Um gestor sem programar criou 4 sistemas internos + 1 projeto extra.',
           highlight: '+3 gerências requisitando capacitação no mesmo dia',
-          body:
-            'Atuando como Técnico Sênior na sustentação de servidores e VMs críticas (Citrix), usei janelas sem chamados para mentorar um gerente na criação de sistemas com IA — e construí para ele um estúdio com Gemini TTS (escolha de voz e tom) + ferramentas de vídeo em código (HyperFrames, Remotion, OpenScreen, FFmpeg) para apresentar os sistemas às diretorias. Em menos de 24h, outros 3 gerentes pediram acesso e abriram convite para aula oficial às lideranças.',
+          body: 'Atuando como Técnico Sênior na sustentação de VMs críticas (Citrix), mentorei um gerente no uso de IA para gerar sistemas reais — e criei para ele um estúdio com Gemini TTS (voz e tom) + vídeo programático (HyperFrames, Remotion, OpenScreen, FFmpeg) para apresentar tudo às diretorias. Em menos de 24h, mais 3 gerentes pediram aula oficial.',
         },
         {
           index: '02',
-          tag: 'DESDE 2022 · ANTES DA MODA DOS WRAPPERS',
-          headline: 'Modelos locais, LlamaIndex, RAG e conectores construídos na unha.',
-          highlight: '4+ anos desenhando tool calling e memória agêntica',
-          body:
-            'Enquanto o mercado descobria o chat básico, eu já rodava LLMs localmente integrados ao LlamaIndex, escrevendo minhas próprias tools, conectores de dados e pipelines RAG para agentes executarem ações reais com controle determinístico.',
+          tag: 'DESDE 2022 · ANTES DA ONDA DOS WRAPPERS',
+          headline: 'LLMs locais, LlamaIndex, tools próprias e RAG escritos na unha.',
+          highlight: '4+ anos construindo memória agêntica determinística',
+          body: 'Enquanto o mercado brincava no chat web, eu já rodava modelos locais integrados ao LlamaIndex, programando conectores de dados próprios, tool-calling e RAG para agentes agirem sobre sistemas reais.',
         },
         {
           index: '03',
-          tag: 'EDUCAÇÃO & EMPREENDEDORISMO',
-          headline: 'Professoras iniciantes automatizando aulas e abrindo negócios próprios.',
-          highlight: 'Tradução de IA avançada para linguagem humana',
-          body:
-            'Treinamento prático para educadoras com zero bagagem técnica na rede municipal: automação de planos de aula, criação de materiais didáticos e roteiro prático de ferramentas para as que desejavam empreender.',
+          tag: 'EDUCAÇÃO & NOVOS NEGÓCIOS',
+          headline: 'Professoras iniciantes automatizando aulas e empreendendo com IA.',
+          highlight: 'Tradução de engenharia complexa para alavancagem humana',
+          body: 'Capacitação prática para educadoras sem bagagem técnica: criação assistida de aulas e materiais didáticos, além de roteiro de ferramentas de IA para as que desejavam abrir o próprio negócio.',
         },
       ],
     },
-    marquee2: [
-      'DISPONÍVEL PARA ARQUITETURA DE IA',
-      'ENGENHARIA DE AGENTES & MCP',
-      'AUTOMAÇÃO FULL-STACK GO / PYTHON / NEXT.JS',
-      'INFRAESTRUTURA SÊNIOR & VMS',
-      'CURITIBA OU REMOTO GLOBAL',
-    ],
-    stackSection: {
-      chapter: '03 / DOMÍNIO TÉCNICO & TRAJETÓRIA',
-      headline: 'VISÃO DE NEGÓCIO. RIGOR DE INFRA.',
-      sub: 'Clique em cada frente para inspecionar as ferramentas que opero em produção.',
+    wheelSection: {
+      kicker: '03 // RODA ÓPTICA DE DOMÍNIO (PASSE O MOUSE OU ROLE)',
+      hint: 'FOCO ÓPTICO ATIVO · SELECIONE PARA INSPECIONAR A STACK',
       items: [
         {
-          index: '01',
-          title: 'Engenharia Agêntica, RAG & Protocolo MCP',
-          subtitle: 'Orquestração multi-modelo, memória enxuta e conectores seguros',
-          summary:
-            'Criação e auditoria de servidores MCP, engenharia canônica de skills com divulgação progressiva, LlamaIndex, RAG híbrido (SQLite FTS5 + vetorial), máquinas de estado conversacionais e rotinas autônomas supervisionadas.',
-          pills: ['MCP Servers', 'RAG FTS5 & Vector', 'LlamaIndex', 'Claude Code / Codex / Gemini', 'Tool Calling', 'Canonical Skills', 'n8n'],
+          id: 'agents',
+          wheelTitle: 'AGENTIC_ORCHESTRATION',
+          yellowLabel: 'MULTI-AGENT ARCHITECTURE · DESDE 2022',
+          tiltDeg: -4.5,
+          previewMetric: '117 SKILLS',
+          previewSub: 'Orquestração Claude Code · Codex · Gemini com divulgação progressiva',
+          summary: 'Desenho de máquinas de estado agênticas, memória em camadas com teto estrito de tokens e execução autônoma supervisionada.',
+          pills: ['LlamaIndex', 'Tool Calling', 'Canonical Skills', 'Headless Agents'],
         },
         {
-          index: '02',
-          title: 'Backend de Alta Eficiência & Web Moderna',
-          subtitle: 'De binários Go de 16 MiB a interfaces contínuas em Next.js',
-          summary:
-            'Arquitetura hexagonal em Go puro (zero CGO, concorrência segura, SSE, webhooks HMAC), automações e APIs em Python, aplicações full-stack em TypeScript/Next.js, React, Angular e PHP/Laravel.',
-          pills: ['Go (Hexagonal)', 'Python', 'TypeScript', 'Next.js (App Router)', 'React', 'Angular', 'PHP / Laravel', 'SQLite WAL', 'Supabase / Postgres'],
+          id: 'mcp',
+          wheelTitle: 'MCP_PROTOCOL_&_VAULTS',
+          yellowLabel: 'SEGURANÇA & ESCOPO MÍNIMO',
+          tiltDeg: 4.2,
+          previewMetric: '14+ MCPs',
+          previewSub: 'Zero segredos em texto · Cofres AES-256-GCM & Windows DPAPI',
+          summary: 'Construção e auditoria de conectores Model Context Protocol com bloqueio de escrita indevida e isolamento de credenciais.',
+          pills: ['MCP Servers', 'AES-256-GCM', 'DPAPI Vault', 'HMAC-SHA256'],
         },
         {
-          index: '03',
-          title: 'Voz Neural, Vídeo Programático & Motion',
-          subtitle: 'Pipelines multimodais completos controlados por código',
-          summary:
-            'Clonagem e síntese neural local (Qwen3-TTS, Faster Whisper) e em nuvem (Gemini TTS com controle de tom, Edge TTS), renderização de vídeo em HTML/React (HyperFrames, Remotion, OpenScreen, FFmpeg) e coreografia web 60/120 FPS (GSAP ScrollTrigger, Lenis, Motion).',
-          pills: ['Qwen3-TTS', 'Gemini TTS', 'Faster Whisper', 'HyperFrames', 'Remotion', 'FFmpeg', 'GSAP ScrollTrigger', 'Lenis', 'Motion'],
+          id: 'golang',
+          wheelTitle: 'PURE_GO_HEXAGONAL',
+          yellowLabel: 'BACKEND ULTRA-ENXUTO 24/7',
+          tiltDeg: -3.8,
+          previewMetric: '16.3 MiB RAM',
+          previewSub: 'Binários únicos sem CGO · SSE · Webhooks Oficiais Meta',
+          summary: 'Sistemas multi-tenant de baixíssima latência e consumo mínimo de memória operando continuamente em VPS Linux.',
+          pills: ['Go (Zero CGO)', 'Hexagonal Arch', 'SSE Realtime', '69+ Unit Tests'],
         },
         {
-          index: '04',
-          title: 'Infraestrutura Sênior, VMs Críticas & Segurança',
-          subtitle: 'Estabilidade corporativa, Linux hardening e criptografia',
-          summary:
-            'Sustentação sênior de ambientes virtualizados críticos (Citrix / VMs de servidores), administração de VPS Linux com Caddy 2 (HTTPS, HSTS, CSP), cofres criptografados AES-256-GCM / DPAPI e controle RBAC.',
-          pills: ['Citrix & Server VMs (Sênior)', 'Linux VPS', 'Caddy 2 HTTPS/CSP', 'AES-256-GCM Vault', 'SSH Hardening', 'Systemd Daemons'],
+          id: 'rag',
+          wheelTitle: 'HYBRID_FTS5_RAG',
+          yellowLabel: 'RECUPERAÇÃO DETERMINÍSTICA',
+          tiltDeg: 4.8,
+          previewMetric: 'SQLITE WAL',
+          previewSub: 'Busca léxica FTS5 + semântica com citação verificável',
+          summary: 'Pipelines de ingestão e busca híbrida de baixíssimo custo operacional para atendimento comercial e segundo cérebro.',
+          pills: ['SQLite FTS5', 'Vector RAG', 'Supabase / Postgres', 'Zero Hallucination'],
+        },
+        {
+          id: 'voice',
+          wheelTitle: 'NEURAL_VOICE_CLONING',
+          yellowLabel: 'ÁUDIO MULTIMODAL LOCAL & CLOUD',
+          tiltDeg: -4.4,
+          previewMetric: 'QWEN3 + GEMINI',
+          previewSub: 'Síntese neural PT/EN/ES + Transcrição Faster Whisper GPU/CPU',
+          summary: 'Clonagem local sem custo por minuto com fallback resiliente de VRAM e controle fino de voz/tom executivo via Gemini TTS.',
+          pills: ['Qwen3-TTS', 'Gemini TTS', 'Faster Whisper', 'FP32 Fallback'],
+        },
+        {
+          id: 'video',
+          wheelTitle: 'CODE_DRIVEN_VIDEO',
+          yellowLabel: 'ESTÚDIO PROGRAMÁTICO MP4',
+          tiltDeg: 3.9,
+          previewMetric: 'HTML -> MP4',
+          previewSub: 'HyperFrames · Remotion · OpenScreen · FFmpeg',
+          summary: 'Geração automatizada de vídeos explicativos para diretorias, Reels e apresentações técnicas renderizadas direto do código.',
+          pills: ['HyperFrames', 'Remotion', 'OpenScreen', 'FFmpeg'],
+        },
+        {
+          id: 'ml',
+          wheelTitle: 'PREDICTIVE_ML_70/30',
+          yellowLabel: 'MODELAGEM QUANTITATIVA & SPREAD',
+          tiltDeg: -4.1,
+          previewMetric: 'RANDOM FOREST',
+          previewSub: 'Validação 70/30 em séries da Bolsa + Arbitragem Cripto Live',
+          summary: 'Comparação rigorosa entre Redes Neurais e Random Forest na direção de tendência de ativos e bots de spread entre corretoras.',
+          pills: ['Python ML', 'Random Forest', 'Neural Nets', 'Exchange APIs'],
+        },
+        {
+          id: 'infra',
+          wheelTitle: 'CRITICAL_VMS_&_INFRA',
+          yellowLabel: 'SUSTENTAÇÃO SÊNIOR & HARDENING',
+          tiltDeg: 4.5,
+          previewMetric: 'CITRIX + VPS',
+          previewSub: 'Ambientes virtualizados críticos · Caddy 2 · HSTS/CSP',
+          summary: 'Responsabilidade sênior pela disponibilidade de máquinas virtuais corporativas aliada a deploy seguro em Linux.',
+          pills: ['Citrix VMs', 'Linux Systemd', 'Caddy 2 HTTPS', 'Next.js / React'],
         },
       ],
-      timelineTitle: 'LINHA DO TEMPO VERIFICADA',
+      timelineHeading: 'TRAJETÓRIA VERIFICADA // LOG DE CARREIRA',
       timeline: [
         {
           period: '2026 — ATUAL',
-          role: 'Técnico de Suporte Sênior (Infraestrutura & VMs) + Multiplicador de IA',
+          role: 'Técnico de Suporte Sênior (Infra & VMs) + Multiplicador de IA',
           org: 'Quality · Ambiente Corporativo Municipal / Arlequim',
-          detail: 'Promovido a Sênior em ago/2026 na sustentação de máquinas virtuais críticas; referência interna espontânea em criação de sistemas e estúdios multimodais com IA para gestores.',
+          detail: 'Promovido a Sênior em ago/2026 na sustentação de VMs críticas; referência orgânica capacitando gestores a criar sistemas e vídeos com IA.',
         },
         {
           period: '2022 — ATUAL',
           role: 'Arquiteto Independente de Sistemas Agênticos & Plataformas',
           org: 'WernerOS · Elux CRM · all-in-one · Voice Studio',
-          detail: 'De agentes locais com LlamaIndex e ML preditivo em 2022–2023 a plataformas multi-tenant em Go, Python e Next.js operando 24/7 em produção.',
+          detail: 'De LLMs locais + LlamaIndex e ML preditivo em 2022 a plataformas multi-tenant em Go, Python e Next.js rodando 24/7.',
         },
         {
           period: '2022',
           role: 'Desenvolvedor de Software Full Stack',
           org: 'UEX Tecnologia',
-          detail: 'Desenvolvimento frontend em Angular e backend em PHP/Laravel, validação transacional e entrega de features corporativas.',
+          detail: 'Desenvolvimento corporativo em Angular e PHP/Laravel com validação transacional estrita.',
         },
         {
           period: '2013 — 2021',
           role: 'Gestor Operacional & Criador de Software Próprio',
           org: 'Safe Park · Bacharel em Administração (FAE, 2013)',
-          detail: 'Gestão financeira/operacional completa e desenvolvimento do sistema próprio de controle de pátio e faturamento de mensalistas.',
+          detail: 'Gestão completa de operação/finanças e criação do software próprio de pátio e faturamento.',
         },
       ],
     },
     contactSection: {
-      chapter: '04 / PRÓXIMO PASSO',
-      headline1: 'PRECISA DE QUEM CONSTRÓI',
-      headline2: 'E FAZ ACONTECER?',
-      lead:
-        'Disponível para posições Sênior / Especialista em Engenharia de Automação com IA, Arquitetura Agêntica, Desenvolvimento Full-Stack ou Infraestrutura — presencial/híbrido em Curitiba ou remoto global (CLT / PJ).',
-      availability: 'CNPJ ATIVO · CURITIBA (UTC-3) & REMOTO · INÍCIO ATÉ 30 DIAS (NEGOCIÁVEL)',
-      copyEmailLabel: 'Copiar e-mail',
-      copiedLabel: 'E-mail copiado!',
-      whatsappLabel: 'Chamar no WhatsApp',
+      kicker: '04 // TRANSMISSÃO DIRETA',
+      line1: 'VAMOS CONSTRUIR',
+      line2: 'O PRÓXIMO SISTEMA?',
+      lead: 'Disponível para posições Sênior / Especialista em Engenharia de IA, Arquitetura Agêntica, Automação Full-Stack ou Infraestrutura — Curitiba (híbrido/presencial) ou Remoto Global (CLT / PJ).',
+      availability: 'CNPJ ATIVO · CURITIBA (UTC-3) & GLOBAL REMOTE · INÍCIO ATÉ 30 DIAS (NEGOCIÁVEL)',
+      copyHint: 'CLIQUE PARA COPIAR',
+      copiedHint: 'COPIADO PARA O CLIPBOARD',
+      whatsappBtn: 'WHATSAPP DIRETO',
+      linkedinBtn: 'LINKEDIN',
+      githubBtn: 'GITHUB',
     },
     robot: {
       name: 'w-01',
-      role: 'COMPANHEIRO AGÊNTICO DE WERNER',
+      role: 'AGENTE AUTÔNOMO DE WERNER',
       states: {
-        idle: 'w-01 • online',
-        exploring: 'w-01 • patrulhando',
-        scanning: 'w-01 • lendo cards ↔',
-        mentor: 'w-01 • modo mentor',
-        dragging: 'w-01 • voo livre!',
+        idle: 'w-01 • por aqui',
+        walking: 'w-01 • explorando',
+        inspecting: 'w-01 • lendo dossiês',
+        dragging: 'w-01 • voando!',
+        resting: 'w-01 • observando',
       },
-      panelTitle: 'W-01 // CONSOLE DO AGENTE',
-      panelSubtitle: 'CÉREBRO LOCAL · ZERO SERVIDOR EXTERNO',
-      thoughtLabel: 'TELEMETRIA DO AGENTE',
-      meters: { focus: 'Contexto Limpo', synergy: 'Autoridade IA', fps: 'Energia 120Hz' },
+      panelTitle: 'W-01 // AGENT_CONSOLE',
+      panelSubtitle: 'AUTONOMOUS VIEWPORT WALKER · ZERO SERVER',
+      meters: { energy: 'Energia', context: 'Contexto Limpo', curiosity: 'Curiosidade' },
       actions: {
-        pitch: '⚡ Resumo 15s',
-        stack: '🔍 Sob o Capô',
-        boost: '🛠️ Dar Tokens',
-        hire: '📡 Contratar',
+        pitch: '⚡ PITCH_15S',
+        stack: '🔍 ARQUITETURA',
+        boost: '🛠️ DAR_TOKENS',
+        hire: '📡 CONTRATAR',
       },
       thoughts: {
-        welcome: 'Oi! Eu sou o W-01. Pode me arrastar pela tela ou rolar pra ver os cards abrirem na horizontal!',
-        dragged: 'Física 1:1 sem re-render no React! Pode me estacionar onde ficar melhor pra sua leitura.',
-        pitch: 'Resumo pra recrutador: Werner une VMs críticas (Sênior) + Agentes/RAG/MCP desde 2022 + Go/Python/Next.js + didática que multiplica gerentes!',
-        stack: 'Esta página roda 100% estática no GitHub Pages: Next.js Export + Lenis no ticker do GSAP + ScrollTrigger Pin + MotionValue 1:1.',
-        boost: 'Tokens limpos recebidos! Contexto em 6.000 chars e zero alucinação no pipeline!',
-        impact: 'Imagina um técnico sênior que no tempo livre ensina um gestor a criar 4 sistemas e em 24h atrai mais 3 gerências!',
-        contact: 'Gostou do que viu? Clica no e-mail pra copiar ou chama o Werner direto no WhatsApp!',
+        welcome: 'Oi! Eu caminho livremente pelos espaços vazios da página. Pode me acompanhar, clicar ou me arrastar!',
+        walking1: 'Desviando dos blocos de texto com cálculo de rota em tempo real...',
+        walking2: 'Zero cara de WordPress aqui: partículas, pastas mag28 e roda óptica underground!',
+        dragged: 'Pouso suave! Vou ficar por aqui 10 segundos antes de voltar a explorar.',
+        pitch: 'Pitch 15s: Werner une VMs críticas (Sênior) + Agentes/RAG/MCP desde 2022 + Go de 16 MiB + mentoria que multiplica gerentes!',
+        stack: 'Fusão sob o capô: campo de partículas Canvas + pastas sticky mag28 com blur dinâmico + portal zoom + roda óptica 3D.',
+        boost: '+6.000 tokens limpos! Energia em 100% pra continuar caminhando pelo site!',
+        dossiers: 'Olha essas pastas empilhando: clica em "→ Mergulhar. Literalmente" pra abrir o terminal real de cada sistema!',
+        portal: 'Esse portal que abre no scroll conta como 1 gerente criou 4 sistemas e atraiu mais 3 gerências em menos de 24h!',
+        wheel: 'Passa o mouse na roda óptica: o foco central fica nítido com o selo amarelo #ffd900 e preview inclinado!',
+        contact: 'Curtiu? Um clique no e-mail gigante já copia, ou chama direto no WhatsApp!',
       },
-      memoriesTitle: 'Log desta visita',
-      dragHint: 'Arraste-me ou clique para abrir o console',
+      dragHint: 'Eu caminho pelo site! Arraste-me ou clique para abrir o console',
     },
   },
   en: {
-    metaTitle: 'Werner Jacob — Agentic Systems Architect & Senior AI Automation Engineer',
-    metaDescription:
-      'Agentic Systems Architect and Senior AI Automation & Infrastructure Engineer. Building tool-calling LLM agents, RAG, MCP servers, and lean Go, Python & Next.js platforms since 2022.',
-    preloaderTag: 'WERNER.OS // AGENTIC ARCHITECTURE',
-    preloaderLine: 'REAL AGENTS. LEAN BINARIES. PRODUCTION IMPACT.',
-    skipLabel: 'Skip intro',
-    nav: {
-      systems: 'Systems',
-      impact: 'Impact',
-      stack: 'Mastery',
-      contact: 'Contact',
-      status: 'CURITIBA, BRAZIL (UTC-3) & GLOBAL REMOTE',
+    metaTitle: 'Werner Jacob — Agentic Systems Architect & Senior AI Engineer',
+    preloader: {
+      realityLabel: 'TIME ON REALITY // UTC-03:00',
+      cmdPrompt: 'werner@brain:~$ ./boot --agentic-architecture',
+      logs: [
+        '[ OK ] LOCAL LLMS + LLAMAINDEX AGENTS SINCE 2022',
+        '[ OK ] 117 MODULAR SKILLS · 14 AUDITED MCP SERVERS',
+        '[ OK ] PURE GO STATIC BINARIES (~16.3 MiB LIVE RAM)',
+        '[ OK ] EXECUTIVE AI ENABLEMENT & CRITICAL VMS',
+      ],
+      readyLine: '[ OK ] SYSTEM READY — PRESS ENTER',
+      enterBtn: 'ENTER',
+      hint: 'INTERACTIVE EXPERIENCE · SCROLL + GENERATIVE FIELD',
+    },
+    hud: {
+      main: 'MAIN',
+      dossiers: 'DOSSIERS (05)',
+      portal: 'ENABLEMENT',
+      wheel: 'ARSENAL',
+      contact: 'GET IN TOUCH',
+      railCover: '00 // FIELD',
+      railDossiers: '01 // DOSSIERS',
+      railPortal: '02 // PORTAL',
+      railWheel: '03 // OPTICAL WHEEL',
+      railContact: '04 // SIGNAL',
+      copyright: '© 2026 WERNER JACOB — BRAZIL / GLOBAL REMOTE',
+      signalLabel: 'AGENT.PULSE',
     },
     hero: {
-      eyebrow: 'AGENTIC SYSTEMS ARCHITECT · SENIOR AI AUTOMATION & INFRA ENGINEER',
-      line1: 'AGENTIC',
-      line2: 'SYSTEMS.',
-      line3Accent: 'IN PRODUCTION.',
-      lead:
-        'While most stopped at chat prompts, I have been engineering local LLM agents, LlamaIndex tool-calling, custom RAG & MCP connectors, and 24/7 Go, Python, and Next.js platforms since 2022 — pairing production rigor with executive AI enablement.',
-      ctaPrimary: 'Explore Systems',
-      ctaSecondary: 'Chat on WhatsApp',
-      scrollHint: 'SCROLL TO UNLOCK CHAPTERS',
-      stats: [
-        { value: '2022', label: 'Local LLMs, Agents & LlamaIndex' },
-        { value: '100+', label: 'Modular Skills Orchestrated' },
-        { value: '14+', label: 'Audited MCP Connectors' },
-        { value: '~16 MiB', label: '24/7 Production RAM (Pure Go)' },
+      akaTop: 'werner jacob',
+      akaSub: 'agentic architect · senior ai & infra engineer',
+      scrambleNotes: [
+        'AI IS AN ENGINEERING MATERIAL, NOT A CHAT SHORTCUT',
+        'STRICT 6,000-CHAR ROOT CONTEXT · ZERO PLAINTEXT SECRETS',
+        'SINCE 2022: LOCAL LLMS -> LLAMAINDEX -> MCP -> PURE GO 24/7',
       ],
+      line1: 'AGENTIC SYSTEMS',
+      line2: 'THAT RUN ON CODE,',
+      line3: 'DATA AND PEOPLE.',
+      bio: 'Engineering tool-calling LLM agents, hybrid RAG, custom MCP servers, local neural voice cloning, and 24/7 Go, Python, and Next.js platforms since 2022 — pairing mission-critical VM discipline with executive team multiplication.',
+      holdHint: 'HOLD CLICK TO BREATHE IN THE FIELD, RELEASE',
+      holdingHint: 'PARTICLE FIELD EXPANDED // RELEASE TO CONDENSE',
+      scrollCue: 'SCROLL DOWN TO STACK DOSSIERS',
     },
-    marquee1: [
-      'AGENTIC SYSTEMS',
-      'MCP PROTOCOL',
-      'PURE GO HEXAGONAL',
-      'HYBRID FTS5 RAG',
-      'LOCAL VOICE CLONING',
-      'PROGRAMMATIC VIDEO',
-      'EXECUTIVE AI ENABLEMENT',
-    ],
-    systemsSection: {
-      chapter: '01 / PRODUCTION SYSTEMS & PLATFORMS',
-      headline: 'ENGINEERING THAT ACTUALLY SHIPS.',
-      sub: 'Keep scrolling down: the stage locks in place and unfolds every platform horizontally before resuming descent.',
-      scrollLockHint: 'STAGE PINNED · UNFOLDING SYSTEMS →',
+    dossiersSection: {
+      codeRibbon1:
+        'const brain = await werner.sync({ skills: 117, mcpServers: 14, rootBudgetChars: 6000, secretsInPlaintext: 0 });',
+      codeRibbon2:
+        'go build -ldflags="-s -w" ./cmd/elux // single static binary · zero CGO · 16.3 MiB live VPS RAM · AES-256-GCM ->',
+      strokedWord: 'PRODUCTION',
+      solidWord: 'SYSTEMS',
+      kicker: '01 // STACKED ARCHITECTURAL DOSSIERS IN LIVE OPERATION',
+      closeModalLabel: '[ESC] CLOSE',
+      archHeading: 'ARCHITECTURE & STACK',
+      telemetryHeading: 'VERIFIED TELEMETRY',
+      terminalHeading: 'PRODUCTION RUNTIME',
       cards: [
         {
           id: 'werneros',
-          index: '01',
-          title: 'WERNER.OS & SECOND BRAIN',
+          no: '01',
+          tabColor: '#39ff70',
+          tabTextColor: '#070707',
+          inverse: false,
+          title: 'WERNER.OS & BRAIN',
           category: 'MULTI-AGENT COGNITIVE OPERATING SYSTEM',
-          accent: '#FF551A',
-          surfaceTint: 'rgba(255, 85, 26, 0.08)',
-          metricBig: '100+ SKILLS',
-          metricLabel: 'Strict 6,000-char root context budget · Zero attention degradation',
+          metricBadge: '117 SKILLS · 14 MCPs',
           summary:
-            'Custom CLI engine and deterministic sync layer governing agent memory, encrypted DPAPI/AES-256-GCM secrets, 14+ least-privilege MCP servers, and autonomous headless routines across Claude Code, Codex, and Gemini.',
+            'Custom CLI engine and deterministic sync layer governing agent memory, DPAPI/AES-256-GCM vaults, 14+ least-privilege MCP servers, and headless routines across Claude Code, Codex, and Gemini within a strict 6,000-char root budget.',
+          diveLabel: '01 Dive in',
+          diveExtra: '. Literally',
           architecture: ['CLI Engine', '14+ MCP Servers', 'Progressive Disclosure', 'Headless Routines', 'Encrypted Vault'],
           telemetry: [
             { label: 'INDEXED SKILLS', value: '117 modular' },
-            { label: 'MCP SERVERS', value: '14 verified' },
+            { label: 'MCP SERVERS', value: '14 audited' },
             { label: 'PLAINTEXT SECRETS', value: '0 (100% Vault)' },
           ],
           terminalLines: [
@@ -524,24 +628,26 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
             '✓ 14 MCP connectors audited (read-only / least-privilege)',
             '✓ Headless routines synced: Claude · Codex · Gemini',
           ],
-          robotComment: 'My architecture mirrors WernerOS: strict context budget, zero leaked secrets, and 100+ modular skills!',
+          robotComment: 'Dossier 01! My cognitive rules come straight from WernerOS: lean context and 117 modular skills!',
         },
         {
           id: 'elux',
-          index: '02',
-          title: 'ELUX — AUTONOMOUS WHATSAPP CRM',
-          category: 'MULTI-TENANT CONVERSATIONAL AI SALES ENGINE',
-          accent: '#2EE59D',
-          surfaceTint: 'rgba(46, 229, 157, 0.07)',
-          metricBig: 'PURE GO',
-          metricLabel: 'Single static binary (zero CGO) · Hexagonal Architecture · 69+ automated tests',
+          no: '02',
+          tabColor: '#ff8a7a',
+          tabTextColor: '#070707',
+          inverse: true,
+          title: 'ELUX WHATSAPP CRM',
+          category: 'MULTI-TENANT PURE GO PLATFORM (ZERO CGO)',
+          metricBadge: 'PURE GO · META CLOUD API',
           summary:
-            'Multi-org WhatsApp CRM supporting both official Meta Cloud API and QR channels, real-time SSE inbox, SQLite WAL/FTS5 hybrid RAG, automatic Claude ↔ Gemini failover, stage-triggered video delivery, and neural voice replies.',
+            'Single-binary Go conversational CRM (hexagonal architecture, 69+ automated tests) running official Meta WhatsApp Cloud API & QR drivers, real-time SSE inbox, SQLite WAL/FTS5 hybrid RAG, Claude ↔ Gemini failover, and Kanban stage video triggers.',
+          diveLabel: '02 Dive in',
+          diveExtra: '. Literally',
           architecture: ['Go Hexagonal', 'SQLite WAL/FTS5', 'Meta Cloud API', 'AES-256-GCM', 'Multi-LLM Failover'],
           telemetry: [
             { label: 'RUNTIME', value: 'Single Go Binary' },
             { label: 'DRIVERS', value: 'Meta Cloud + QR' },
-            { label: 'SECURITY', value: 'AES-256-GCM + HMAC' },
+            { label: 'ENCRYPTION', value: 'AES-256-GCM AAD' },
           ],
           terminalLines: [
             'elux serve --env=production',
@@ -549,24 +655,26 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
             '✓ Hybrid FTS5 RAG + StageMedia Video Engine active',
             '✓ Automatic failover: cli-claude -> gemini-reserve (0 downtime)',
           ],
-          robotComment: 'Check out Elux: zero-CGO Go binary, official Meta Cloud API, Kanban video triggers, and AES-256-GCM vault!',
+          robotComment: 'Dossier 02: Pure zero-CGO Go binary, official Meta Cloud API, and stage-triggered video delivery!',
         },
         {
           id: 'allinone',
-          index: '03',
-          title: 'ALL-IN-ONE — 24/7 AI NEWSROOM',
-          category: 'AUTONOMOUS MULTI-BRAND PUBLISHING & MEDIA ENGINE',
-          accent: '#FFB020',
-          surfaceTint: 'rgba(255, 176, 32, 0.07)',
-          metricBig: '16.3 MiB',
-          metricLabel: 'Combined live RAM footprint (server + worker) running 24/7 on Linux VPS',
+          no: '03',
+          tabColor: '#ff59bf',
+          tabTextColor: '#070707',
+          inverse: false,
+          title: 'ALL-IN-ONE 16.3 MiB',
+          category: '24/7 AUTONOMOUS NEWSROOM & MEDIA ENGINE',
+          metricBadge: '16.3 MiB LIVE VPS RAM',
           summary:
-            'Ultra-lean ~18 MB Go + SQLite platform behind Caddy 2 (HTTPS/HSTS/CSP) automating source radar, primary-source drafting, independent AI editorial review gates, programmatic HyperFrames Reels, and WordPress/Next.js publishing.',
+            'Ultra-lean (~18 MB static) publishing engine running 24/7 on Linux VPS at ~16.3 MiB combined RAM behind Caddy 2 (HTTPS/HSTS/CSP): automates source radar, primary-source drafting, independent AI editorial review gates, and HyperFrames Reels.',
+          diveLabel: '03 Dive in',
+          diveExtra: '. Literally',
           architecture: ['Go + SQLite', 'Caddy 2 Hardened', 'HyperFrames MP4', 'Google OAuth 2.0', 'Signed HMAC Media'],
           telemetry: [
-            { label: 'LIVE VPS RAM', value: '~16.3 MiB total' },
-            { label: 'BINARY SIZE', value: '~18 MB static' },
-            { label: 'HARDENING', value: 'OAuth + CSRF + CSP' },
+            { label: 'LIVE VPS RAM', value: '~16.3 MiB combined' },
+            { label: 'STATIC BINARY', value: '~18 MB' },
+            { label: 'WEB SECURITY', value: 'OAuth + CSRF + CSP' },
           ],
           terminalLines: [
             'systemctl status allinone allinone-worker',
@@ -574,19 +682,21 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
             '✓ Source Radar -> Writer -> Independent Reviewer Gate',
             '✓ HyperFrames 9:16 video render + Omnichannel publish OK',
           ],
-          robotComment: '16.3 MiB of RAM for a 24/7 web server + autonomous media worker! Lean systems engineering at its finest.',
+          robotComment: '16.3 MiB of RAM for a 24/7 web server + autonomous worker! Zero bloated containers.',
         },
         {
           id: 'voicestudio',
-          index: '04',
-          title: 'VOICE STUDIO & EXPLAINER ENGINE',
+          no: '04',
+          tabColor: '#ffd900',
+          tabTextColor: '#070707',
+          inverse: true,
+          title: 'VOICE & VIDEO STUDIO',
           category: 'LOCAL NEURAL VOICE CLONING & CODE-DRIVEN VIDEO',
-          accent: '#38BDF8',
-          surfaceTint: 'rgba(56, 189, 248, 0.07)',
-          metricBig: 'QWEN + GEMINI',
-          metricLabel: 'Local GPU/CPU voice cloning + Executive video studio for board presentations',
+          metricBadge: 'QWEN3-TTS + GEMINI + REMOTION',
           summary:
-            'Python desktop & local API suite combining Qwen3-TTS voice cloning and Faster Whisper ASR with a custom Gemini TTS voice/tone selector wired into HyperFrames, Remotion, OpenScreen, and FFmpeg explainer video pipelines.',
+            'Local Python suite pairing Qwen3-TTS voice cloning (resilient GPU/CPU FP32 fallback) and Faster Whisper ASR with a custom Gemini TTS voice/tone studio wired into HyperFrames, Remotion, OpenScreen, and FFmpeg for board explainer videos.',
+          diveLabel: '04 Dive in',
+          diveExtra: '. Literally',
           architecture: ['Python + Qwen3-TTS', 'Faster Whisper', 'Gemini TTS Tone', 'HyperFrames & Remotion', 'FFmpeg Pipeline'],
           telemetry: [
             { label: 'VOICE / ASR LANGS', value: 'EN-US · PT-BR · ES' },
@@ -599,183 +709,227 @@ export const PORTFOLIO_CONTENT: Record<Lang, PortfolioCopy> = {
             '✓ Gemini TTS (executive voice/tone) -> HyperFrames + FFmpeg MP4',
             '✓ Board-ready explainer video rendered automatically',
           ],
-          robotComment: 'This Gemini TTS + programmatic video studio sparked organic demand from 3 more managers in under 24 hours!',
+          robotComment: 'This Gemini TTS + programmatic video studio sparked pull from 3 more managers in under 24 hours!',
         },
         {
           id: 'quantml',
-          index: '05',
-          title: 'PREDICTIVE ML & ARBITRAGE',
-          category: 'NEURAL NETWORKS, RANDOM FOREST & LIVE CRYPTO SPREAD',
-          accent: '#A78BFA',
-          surfaceTint: 'rgba(167, 139, 250, 0.07)',
-          metricBig: '70 / 30 SPLIT',
-          metricLabel: 'Out-of-sample equity chart backtesting + Real-time exchange spread bot',
+          no: '05',
+          tabColor: '#38bdf8',
+          tabTextColor: '#070707',
+          inverse: false,
+          title: 'PREDICTIVE ML 70/30',
+          category: 'RANDOM FOREST VS. NEURAL NETS & ARBITRAGE',
+          metricBadge: '70% TRAIN / 30% TEST',
           summary:
-            'Predictive Python modeling comparing Neural Networks against tree ensembles on stock market series — finding Random Forest achieved superior directional movement fidelity on the 30% test split (honestly isolating timing lag) — plus live Mercado Bitcoin × Binance spread alerts.',
-          architecture: ['Python ML', 'Random Forest', 'Neural Networks', '70/30 Validation', 'Crypto Spread API'],
+            'Predictive modeling comparing Neural Networks and tree ensembles on stock chart series — where Random Forest achieved superior directional fidelity on the 30% out-of-sample split (honestly isolating timing lag) — plus live exchange spread alerts.',
+          diveLabel: '05 Dive in',
+          diveExtra: '. Literally',
+          architecture: ['Python ML', 'Random Forest', 'Neural Networks', '70/30 Out-of-Sample', 'Crypto Spread Live'],
           telemetry: [
             { label: 'TOP ENSEMBLE', value: 'Random Forest' },
-            { label: 'VALIDATION', value: '70% Train / 30% Test' },
-            { label: 'ARBITRAGE', value: 'MB × Binance Live' },
+            { label: 'STRICT SPLIT', value: '70% Train / 30% Test' },
+            { label: 'LIVE SPREAD', value: 'MB × Binance API' },
           ],
           terminalLines: [
             'python train_market_direction.py --split 0.70 --compare nn,rf',
-            '✓ Strict 70% train / 30% out-of-sample validation split',
+            '✓ Out-of-sample split: 70% train / 30% blind validation',
             '✓ Random Forest outperformed Neural Net on directional move',
-            '✓ Engineering audit: high directional accuracy, temporal window lag noted',
+            '✓ Honest audit: high directional accuracy, temporal window lag isolated',
           ],
-          robotComment: 'Real engineers validate honestly: 70/30 out-of-sample comparison isolating directional accuracy from timing lag!',
+          robotComment: 'Honest data science: blind 70/30 validation separating directional accuracy from timing lag!',
         },
       ],
     },
-    impactSection: {
-      chapter: '02 / EXECUTIVE MULTIPLICATION & PIONEERING',
-      headline1: "I DON'T JUST BUILD.",
-      headline2: 'I MULTIPLY TEAMS.',
-      intro:
-        'True senior engineering shows when you pair mission-critical infrastructure discipline with the ability to turn non-technical leaders into autonomous system builders.',
+    portalSection: {
+      kicker: '02 // EXECUTIVE MULTIPLICATION PORTAL',
+      splitLeft: 'A SENIOR',
+      strikeWord: 'SUPPORT',
+      splitRight: 'MULTIPLIER.',
+      handwrittenNote: 'okay, an architect turning managers into builders!',
+      lead: 'True seniority means keeping mission-critical VMs running smoothly while turning non-technical leaders into autonomous software creators.',
+      authorRole: '→ Werner Jacob · Agentic Systems Architect & Senior Infra Tech',
       stories: [
         {
           index: '01',
-          tag: 'PUBLIC-SECTOR LEADERSHIP · VIRAL ADOPTION IN < 24H',
+          tag: 'PUBLIC-SECTOR LEADERSHIP · VIRAL PULL IN < 24H',
           headline: 'A non-coding manager shipped 4 internal systems + 1 cross-team tool.',
           highlight: '3+ fellow managers requesting workshops within 24 hours',
-          body:
-            'While serving as Senior IT Support Technician maintaining mission-critical Citrix/server VMs, I used idle ticket windows to mentor a municipal manager in AI-driven system building — then built him a custom Gemini TTS (voice & tone control) + code-driven video studio (HyperFrames, Remotion, OpenScreen, FFmpeg) to pitch those systems to directors. Within 24 hours, 3 additional managers asked to join and invited me to teach an official leadership class.',
+          body: 'While serving as Senior IT Support Technician maintaining critical Citrix/server VMs, I mentored a manager during zero-ticket windows to build real systems with AI — and built him a Gemini TTS (voice & tone) + code-driven video studio (HyperFrames, Remotion, OpenScreen, FFmpeg) for board pitches. Within 24h, 3 more managers asked for training.',
         },
         {
           index: '02',
           tag: 'SINCE 2022 · BEFORE THE WRAPPER WAVE',
-          headline: 'Local open-weight LLMs, LlamaIndex, RAG & custom connectors from scratch.',
-          highlight: '4+ years engineering tool-calling & deterministic memory',
-          body:
-            'While others treated ChatGPT as a novelty toy, I ran local LLMs wired into LlamaIndex, authoring custom tools, proprietary data connectors, and RAG pipelines so agents could execute real workflows reliably.',
+          headline: 'Local open-weight LLMs, LlamaIndex, custom tools & RAG from scratch.',
+          highlight: '4+ years building deterministic agentic memory',
+          body: 'While most treated ChatGPT as a novelty chat box, I ran local LLMs wired into LlamaIndex, authoring custom data connectors, tool-calling, and RAG pipelines for real execution.',
         },
         {
           index: '03',
           tag: 'EDUCATION & ENTREPRENEURSHIP',
           headline: 'Beginner schoolteachers automating lesson prep and launching businesses.',
-          highlight: 'Translating deep AI architecture into immediate human leverage',
-          body:
-            'Hands-on training for public-school educators new to technology: automating lesson design, classroom workflows, and practical AI toolkits for teachers launching their own small businesses.',
+          highlight: 'Translating deep AI engineering into human leverage',
+          body: 'Hands-on training for public-school educators new to technology: automating lesson workflows and mapping practical AI toolkits for teachers starting small businesses.',
         },
       ],
     },
-    marquee2: [
-      'AVAILABLE FOR AI ARCHITECTURE',
-      'AGENTIC ENGINEERING & MCP',
-      'FULL-STACK AUTOMATION GO / PYTHON / NEXT.JS',
-      'SENIOR INFRASTRUCTURE & VMS',
-      'GLOBAL REMOTE OR CURITIBA',
-    ],
-    stackSection: {
-      chapter: '03 / TECHNICAL MASTERY & TRAJECTORY',
-      headline: 'BUSINESS ACUMEN. INFRA RIGOR.',
-      sub: 'Select each pillar to inspect the production stack I operate.',
+    wheelSection: {
+      kicker: '03 // OPTICAL MASTERY DRUM (HOVER OR SCROLL)',
+      hint: 'OPTICAL FOCUS ACTIVE · SELECT TO INSPECT PRODUCTION STACK',
       items: [
         {
-          index: '01',
-          title: 'Agentic Engineering, RAG & MCP Protocol',
-          subtitle: 'Multi-model orchestration, lean context budgets, and hardened connectors',
-          summary:
-            'Custom MCP server authoring and security auditing, canonical progressive-disclosure skills, LlamaIndex, hybrid SQLite FTS5/vector RAG, conversational state machines, and autonomous headless routines.',
-          pills: ['MCP Servers', 'Hybrid FTS5 RAG', 'LlamaIndex', 'Claude Code / Codex / Gemini', 'Tool Calling', 'Canonical Skills', 'n8n'],
+          id: 'agents',
+          wheelTitle: 'AGENTIC_ORCHESTRATION',
+          yellowLabel: 'MULTI-AGENT ARCHITECTURE · SINCE 2022',
+          tiltDeg: -4.5,
+          previewMetric: '117 SKILLS',
+          previewSub: 'Claude Code · Codex · Gemini with progressive disclosure',
+          summary: 'Agentic state machines, layered memory under strict token budgets, and supervised autonomous routines.',
+          pills: ['LlamaIndex', 'Tool Calling', 'Canonical Skills', 'Headless Agents'],
         },
         {
-          index: '02',
-          title: 'High-Efficiency Backends & Modern Web',
-          subtitle: 'From 16 MiB static Go binaries to continuous Next.js experiences',
-          summary:
-            'Pure Go hexagonal services (zero CGO, SSE, HMAC webhooks), Python APIs and automation engines, full-stack TypeScript/Next.js, React, Angular, and PHP/Laravel applications.',
-          pills: ['Go (Hexagonal)', 'Python', 'TypeScript', 'Next.js (App Router)', 'React', 'Angular', 'PHP / Laravel', 'SQLite WAL', 'Supabase / Postgres'],
+          id: 'mcp',
+          wheelTitle: 'MCP_PROTOCOL_&_VAULTS',
+          yellowLabel: 'SECURITY & LEAST PRIVILEGE',
+          tiltDeg: 4.2,
+          previewMetric: '14+ MCPs',
+          previewSub: 'Zero plaintext secrets · AES-256-GCM & DPAPI vaults',
+          summary: 'Custom Model Context Protocol server authoring and auditing with strict read/write boundaries and encrypted secrets.',
+          pills: ['MCP Servers', 'AES-256-GCM', 'DPAPI Vault', 'HMAC-SHA256'],
         },
         {
-          index: '03',
-          title: 'Neural Voice, Programmatic Video & Motion',
-          subtitle: 'End-to-end multimodal pipelines driven entirely by code',
-          summary:
-            'Local GPU/CPU voice cloning & ASR (Qwen3-TTS, Faster Whisper), Gemini/Edge neural TTS, HTML/React video rendering (HyperFrames, Remotion, OpenScreen, FFmpeg), and 60/120 FPS web choreography (GSAP ScrollTrigger, Lenis, Motion).',
-          pills: ['Qwen3-TTS', 'Gemini TTS', 'Faster Whisper', 'HyperFrames', 'Remotion', 'FFmpeg', 'GSAP ScrollTrigger', 'Lenis', 'Motion'],
+          id: 'golang',
+          wheelTitle: 'PURE_GO_HEXAGONAL',
+          yellowLabel: 'ULTRA-LEAN 24/7 BACKENDS',
+          tiltDeg: -3.8,
+          previewMetric: '16.3 MiB RAM',
+          previewSub: 'Zero-CGO single binaries · SSE · Official Meta Webhooks',
+          summary: 'Low-latency multi-tenant platforms running continuously on Linux VPS with minimal memory footprint.',
+          pills: ['Go (Zero CGO)', 'Hexagonal Arch', 'SSE Realtime', '69+ Unit Tests'],
         },
         {
-          index: '04',
-          title: 'Senior Infrastructure, Critical VMs & Security',
-          subtitle: 'Enterprise virtualization uptime, Linux hardening, and encrypted vaults',
-          summary:
-            'Senior support for mission-critical Citrix & server VMs, Linux VPS production ops behind Caddy 2 (HTTPS, HSTS, CSP), AES-256-GCM / DPAPI secret vaults, and RBAC governance.',
-          pills: ['Citrix & Server VMs (Senior)', 'Linux VPS', 'Caddy 2 HTTPS/CSP', 'AES-256-GCM Vault', 'SSH Hardening', 'Systemd Daemons'],
+          id: 'rag',
+          wheelTitle: 'HYBRID_FTS5_RAG',
+          yellowLabel: 'DETERMINISTIC RETRIEVAL',
+          tiltDeg: 4.8,
+          previewMetric: 'SQLITE WAL',
+          previewSub: 'Lexical FTS5 + vector retrieval with verifiable grounding',
+          summary: 'Zero-bloat hybrid ingestion and retrieval pipelines powering conversational sales and cognitive operating systems.',
+          pills: ['SQLite FTS5', 'Vector RAG', 'Supabase / Postgres', 'Zero Hallucination'],
+        },
+        {
+          id: 'voice',
+          wheelTitle: 'NEURAL_VOICE_CLONING',
+          yellowLabel: 'LOCAL & CLOUD MULTIMODAL AUDIO',
+          tiltDeg: -4.4,
+          previewMetric: 'QWEN3 + GEMINI',
+          previewSub: 'Neural TTS (EN/PT/ES) + Faster Whisper GPU/CPU ASR',
+          summary: 'Zero-marginal-cost local voice cloning with resilient VRAM fallback plus executive tone control via Gemini TTS.',
+          pills: ['Qwen3-TTS', 'Gemini TTS', 'Faster Whisper', 'FP32 Fallback'],
+        },
+        {
+          id: 'video',
+          wheelTitle: 'CODE_DRIVEN_VIDEO',
+          yellowLabel: 'PROGRAMMATIC MP4 STUDIO',
+          tiltDeg: 3.9,
+          previewMetric: 'HTML -> MP4',
+          previewSub: 'HyperFrames · Remotion · OpenScreen · FFmpeg',
+          summary: 'Automated executive explainer videos, Reels, and board demos rendered straight from HTML and React components.',
+          pills: ['HyperFrames', 'Remotion', 'OpenScreen', 'FFmpeg'],
+        },
+        {
+          id: 'ml',
+          wheelTitle: 'PREDICTIVE_ML_70/30',
+          yellowLabel: 'QUANT MODELING & SPREADS',
+          tiltDeg: -4.1,
+          previewMetric: 'RANDOM FOREST',
+          previewSub: '70/30 equity chart backtests + Live Crypto Spread Bot',
+          summary: 'Rigorous comparison of Neural Networks vs. Random Forest on market trend direction plus real-time exchange spread alerts.',
+          pills: ['Python ML', 'Random Forest', 'Neural Nets', 'Exchange APIs'],
+        },
+        {
+          id: 'infra',
+          wheelTitle: 'CRITICAL_VMS_&_INFRA',
+          yellowLabel: 'SENIOR UPTIME & HARDENING',
+          tiltDeg: 4.5,
+          previewMetric: 'CITRIX + VPS',
+          previewSub: 'Enterprise server VMs · Caddy 2 · HSTS/CSP',
+          summary: 'Senior ownership of mission-critical virtualized environments paired with hardened Linux production deployments.',
+          pills: ['Citrix VMs', 'Linux Systemd', 'Caddy 2 HTTPS', 'Next.js / React'],
         },
       ],
-      timelineTitle: 'VERIFIED CAREER TIMELINE',
+      timelineHeading: 'VERIFIED TRAJECTORY // CAREER LOG',
       timeline: [
         {
           period: '2026 — PRESENT',
           role: 'Senior IT Support Technician (VMs & Citrix) + AI Enablement Lead',
           org: 'Quality · Municipal Enterprise Environment / Arlequim',
-          detail: 'Promoted to Senior in Aug 2026 supporting critical server VMs; became organic internal reference equipping managers to ship AI-built systems and multimodal executive demos.',
+          detail: 'Promoted to Senior in Aug 2026 maintaining critical server VMs; organic internal reference equipping managers to ship AI systems.',
         },
         {
           period: '2022 — PRESENT',
           role: 'Independent Agentic Systems Architect & Platform Builder',
           org: 'WernerOS · Elux CRM · all-in-one · Voice Studio',
-          detail: 'Progressed from local LLMs + LlamaIndex tool-calling & predictive ML (2022–2023) to 24/7 production multi-tenant Go, Python, and Next.js platforms.',
+          detail: 'From local LLMs + LlamaIndex & predictive ML in 2022 to 24/7 multi-tenant Go, Python, and Next.js platforms.',
         },
         {
           period: '2022',
           role: 'Full Stack Software Developer',
           org: 'UEX Tecnologia',
-          detail: 'Built enterprise frontend features in Angular and backend workflows in PHP/Laravel with strict data validation.',
+          detail: 'Enterprise Angular frontend and PHP/Laravel backend workflows with strict data validation.',
         },
         {
           period: '2013 — 2021',
           role: 'Operations Manager & Custom Software Creator',
           org: 'Safe Park · B.B.A. in Business Administration (FAE, 2013)',
-          detail: 'Led full financial/team operations and authored custom billing and facility-tracking software from scratch.',
+          detail: 'Led full operations/finance and authored custom facility-control and billing software from scratch.',
         },
       ],
     },
     contactSection: {
-      chapter: '04 / NEXT STEP',
-      headline1: 'READY TO HIRE A BUILDER',
-      headline2: 'WHO MULTIPLIES OUTPUT?',
-      lead:
-        'Open to Senior / Specialist roles in AI Automation Engineering, Agentic Architecture, Full-Stack Development, or Infrastructure — Global Remote (B2B Contractor) or Curitiba, Brazil.',
+      kicker: '04 // DIRECT TRANSMISSION',
+      line1: "LET'S ARCHITECT",
+      line2: 'WHAT RUNS NEXT.',
+      lead: 'Open to Senior / Specialist roles in AI Automation Engineering, Agentic Architecture, Full-Stack Development, or Infrastructure — Global Remote (B2B Contractor) or Curitiba, Brazil.',
       availability: 'ACTIVE B2B ENTITY (CNPJ) · UTC-3 · AVAILABLE WITHIN 30 DAYS (NEGOTIABLE)',
-      copyEmailLabel: 'Copy email',
-      copiedLabel: 'Email copied!',
-      whatsappLabel: 'Message on WhatsApp',
+      copyHint: 'CLICK TO COPY',
+      copiedHint: 'COPIED TO CLIPBOARD',
+      whatsappBtn: 'DIRECT WHATSAPP',
+      linkedinBtn: 'LINKEDIN',
+      githubBtn: 'GITHUB',
     },
     robot: {
       name: 'w-01',
-      role: "WERNER'S AGENTIC COMPANION",
+      role: "WERNER'S AUTONOMOUS AGENT",
       states: {
-        idle: 'w-01 • online',
-        exploring: 'w-01 • patrolling',
-        scanning: 'w-01 • reading cards ↔',
-        mentor: 'w-01 • mentor mode',
-        dragging: 'w-01 • free flight!',
+        idle: 'w-01 • hanging out',
+        walking: 'w-01 • exploring',
+        inspecting: 'w-01 • reading files',
+        dragging: 'w-01 • flying!',
+        resting: 'w-01 • observing',
       },
-      panelTitle: 'W-01 // AGENT CONSOLE',
-      panelSubtitle: 'LOCAL RULES · ZERO EXTERNAL SERVER',
-      thoughtLabel: 'LIVE AGENT TELEMETRY',
-      meters: { focus: 'Clean Context', synergy: 'AI Authority', fps: '120Hz Energy' },
+      panelTitle: 'W-01 // AGENT_CONSOLE',
+      panelSubtitle: 'AUTONOMOUS VIEWPORT WALKER · ZERO SERVER',
+      meters: { energy: 'Energy', context: 'Clean Context', curiosity: 'Curiosity' },
       actions: {
-        pitch: '⚡ 15s Recruiter Pitch',
-        stack: '🔍 Under the Hood',
-        boost: '🛠️ Feed Tokens',
-        hire: '📡 Hire Werner',
+        pitch: '⚡ PITCH_15S',
+        stack: '🔍 ARCHITECTURE',
+        boost: '🛠️ FEED_TOKENS',
+        hire: '📡 HIRE_WERNER',
       },
       thoughts: {
-        welcome: "Hi! I'm W-01. Drag me anywhere on screen or scroll down to watch the system cards unfold horizontally!",
-        dragged: '1:1 pointer physics with zero React re-renders! Park me wherever feels best.',
+        welcome: 'Hi! I roam freely across open spaces on this site. Watch me walk, click me, or drag me anywhere!',
+        walking1: 'Routing around text obstacles in real time...',
+        walking2: 'Zero generic templates here: generative particles, stacked mag28 files, and an optical drum!',
+        dragged: 'Smooth touchdown! Hanging out here for 10s before resuming patrol.',
         pitch: '15s Pitch: Werner combines Senior VM Infra + Agents/RAG/MCP since 2022 + 16 MiB Go binaries + executive mentorship!',
-        stack: 'This site runs 100% static on GitHub Pages: Next.js Export + Lenis on GSAP Ticker + ScrollTrigger Pin + 1:1 MotionValues.',
-        boost: 'Clean tokens received! Root context under 6,000 chars and zero hallucinations!',
-        impact: 'A Senior IT Engineer who mentors a manager to ship 4 systems and pulls in 3 more leaders within 24h!',
-        contact: 'Ready to talk? Click the giant email to copy in 1 tap or ping Werner directly on WhatsApp!',
+        stack: 'Under the hood: Canvas 3D particle field + mag28 sticky folder stack + zoom portal + optical barrel wheel.',
+        boost: '+6,000 clean tokens! Energy at 100% to keep roaming the site!',
+        dossiers: 'Check out these stacking dossier sheets: click "→ Dive in. Literally" to inspect live terminals!',
+        portal: 'This scroll portal tells how 1 mentored manager built 4 systems and pulled in 3 more leaders in < 24h!',
+        wheel: 'Hover the optical drum: center focus locks razor-sharp with the #ffd900 badge and tilted preview!',
+        contact: 'Ready to talk? One click copies the giant email, or ping Werner on WhatsApp!',
       },
-      memoriesTitle: 'Session log',
-      dragHint: 'Drag me or click to open console',
+      dragHint: 'I walk around the site! Drag me or click to open console',
     },
   },
 };
