@@ -1,0 +1,19 @@
+# Werner Jacob — Especialista em Inteligência Artificial & Arquiteto de Sistemas Agênticos
+
+> Engenheiro e Arquiteto de Sistemas com Inteligência Artificial em produção desde 2022 (Curitiba, PR — Brasil e remoto para o exterior). Experiência combinada de Técnico Sênior em infraestrutura de VMs críticas com engenharia de agentes autônomos, RAG híbrido, servidores MCP, binários Go de baixíssimo consumo e capacitação executiva.
+
+## Sistemas e projetos reais em produção
+- **WernerOS & Segundo Cérebro:** Engine CLI + sincronizador determinístico governando 117 skills canônicas, 14+ conectores MCP com escopo mínimo, cofre criptografado Windows DPAPI/AES-256-GCM (0 segredos em texto) e rotinas autônomas headless entre Claude Code, Codex e Gemini.
+- **Elux WhatsApp CRM (https://elux.insightmarketingdigital.com.br/):** CRM conversacional multi-empresa em binário único Go puro (zero CGO, 69+ testes), WhatsApp Cloud API Oficial da Meta + QR, Inbox SSE em tempo real, RAG híbrido SQLite WAL/FTS5, failover multi-LLM e agendamento Google Agenda em 1 clique.
+- **All-in-One Newsroom 24/7:** Motor editorial em Go + SQLite rodando em ~16,3 MiB de RAM combinados atrás de Caddy 2 com agente revisor independente e renderização programática de vídeo via HyperFrames/FFmpeg.
+- **Voice & Video Studio:** Clonagem neural de voz local (Qwen3-TTS + Faster Whisper) e estúdio Gemini TTS + vídeo programático (HyperFrames, Remotion, OpenScreen, FFmpeg) utilizado na capacitação de gestores públicos em Curitiba.
+- **Predictive ML 70/30:** Comparação Random Forest vs. Redes Neurais em séries históricas da Bolsa com partição estrita 70% treino / 30% validação fora da amostra + monitor live de spread cripto.
+
+## Contato e perfis oficiais
+- Portfólio Interativo: https://wernerpj1.github.io/
+- Especialista em Inteligência Artificial: https://wernerpj1.github.io/especialista-inteligencia-artificial/
+- Consultoria e Arquitetura de Agentes IA: https://wernerpj1.github.io/consultoria-agentes-ia/
+- GitHub: https://github.com/wernerpj1
+- LinkedIn: https://www.linkedin.com/in/werner-pj/
+- E-mail: wernerpj1@gmail.com
+- WhatsApp: https://wa.me/554188360982

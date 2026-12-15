@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import './globals.css';
 
@@ -39,8 +39,18 @@ const handFont = localFont({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  themeColor: '#0A0A0A',
+  width: 'device-width',
+  initialScale: 1,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://wernerpj1.github.io'),
+  applicationName: 'Werner Jacob — Especialista em IA',
+  category: 'technology',
+  authors: [{ name: 'Werner Jacob', url: 'https://wernerpj1.github.io/' }],
+  creator: 'Werner Jacob',
   title: {
     default:
       'Werner Jacob — Especialista em Inteligência Artificial, Agentes de IA & Arquitetura de Sistemas',
@@ -59,6 +69,22 @@ export const metadata: Metadata = {
   ],
   alternates: {
     canonical: '/',
+    languages: {
+      'pt-BR': '/',
+    },
+  },
+  manifest: '/site.webmanifest',
+  icons: {
+    icon: [
+      { url: '/favicon.ico', sizes: '48x48' },
+      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/icon-48.png', sizes: '48x48', type: 'image/png' },
+      { url: '/icon-96.png', sizes: '96x96', type: 'image/png' },
+      { url: '/icon-144.png', sizes: '144x144', type: 'image/png' },
+      { url: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+    ],
+    shortcut: ['/favicon.ico'],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180', type: 'image/png' }],
   },
   robots: {
     index: true,
@@ -68,6 +94,7 @@ export const metadata: Metadata = {
       follow: true,
       'max-snippet': -1,
       'max-image-preview': 'large',
+      'max-video-preview': -1,
     },
   },
   openGraph: {
@@ -98,16 +125,16 @@ export const metadata: Metadata = {
   },
 };
 
-const personProfileSchema = {
+const wernerIdentityGraph = {
   '@context': 'https://schema.org',
   '@graph': [
     {
-      '@type': 'ProfilePage',
-      '@id': 'https://wernerpj1.github.io/#profilepage',
+      '@type': 'WebSite',
+      '@id': 'https://wernerpj1.github.io/#website',
       url: 'https://wernerpj1.github.io/',
-      name: 'Werner Jacob — Especialista em Inteligência Artificial & Arquitetura de Sistemas',
+      name: 'Werner Jacob — Especialista em IA',
       inLanguage: 'pt-BR',
-      mainEntity: {
+      publisher: {
         '@id': 'https://wernerpj1.github.io/#person',
       },
     },
@@ -121,7 +148,12 @@ const personProfileSchema = {
       description:
         'Especialista em Inteligência Artificial construindo sistemas agênticos desde 2022 (LLMs locais, LlamaIndex, tool-calling, RAG híbrido, servidores MCP, binários Go em produção, clonagem neural de voz e capacitação executiva em IA).',
       url: 'https://wernerpj1.github.io/',
-      image: 'https://wernerpj1.github.io/og-werner.png',
+      image: {
+        '@type': 'ImageObject',
+        url: 'https://wernerpj1.github.io/og-werner.png',
+        width: 1200,
+        height: 630,
+      },
       email: 'mailto:wernerpj1@gmail.com',
       address: {
         '@type': 'PostalAddress',
@@ -163,7 +195,7 @@ export default function RootLayout({
       <head>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personProfileSchema) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(wernerIdentityGraph) }}
         />
       </head>
       <body>{children}</body>
