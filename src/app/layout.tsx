@@ -40,15 +40,114 @@ const handFont = localFont({
 });
 
 export const metadata: Metadata = {
-  title: 'Werner Jacob — Agentic Systems Architect & Senior AI Engineer',
-  description:
-    'Arquiteto de Sistemas Agênticos, Engenheiro Sênior de Automação com IA & Infraestrutura. Agentes LLM, LlamaIndex, RAG, MCP, Go, Python e Next.js desde 2022.',
-  openGraph: {
-    title: 'Werner Jacob — Agentic Systems Architect & Senior AI Engineer',
-    description:
-      'Production multi-agent architectures, pure Go binaries (~16.3 MiB RAM), MCP servers, hybrid RAG, local neural voice cloning, and executive AI enablement.',
-    type: 'website',
+  metadataBase: new URL('https://wernerpj1.github.io'),
+  title: {
+    default:
+      'Werner Jacob — Especialista em Inteligência Artificial, Agentes de IA & Arquitetura de Sistemas',
+    template: '%s | Werner Jacob — Especialista em IA',
   },
+  description:
+    'Especialista em Inteligência Artificial e Arquiteto de Sistemas Agênticos em Curitiba (Brasil e remoto exterior). Sistemas multi-agente, LlamaIndex, RAG híbrido, MCP, Go, Python e Next.js em produção desde 2022.',
+  keywords: [
+    'especialista em inteligência artificial',
+    'especialista em ia curitiba',
+    'arquiteto de agentes de ia',
+    'consultor inteligência artificial empresas',
+    'engenheiro de ia brasil',
+    'sistemas multi-agentes mcp rag',
+    'werner jacob',
+  ],
+  alternates: {
+    canonical: '/',
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+    },
+  },
+  openGraph: {
+    title:
+      'Werner Jacob — Especialista em Inteligência Artificial & Agentes de IA',
+    description:
+      'Multi-agent architectures, pure Go binaries (~16.3 MiB RAM), 14+ MCP servers, hybrid RAG, local neural voice cloning, and executive AI enablement since 2022.',
+    url: 'https://wernerpj1.github.io/',
+    siteName: 'Werner Jacob — Especialista em IA',
+    locale: 'pt_BR',
+    type: 'profile',
+    images: [
+      {
+        url: '/og-werner.png',
+        width: 1200,
+        height: 630,
+        alt: 'Werner Jacob — Especialista em Inteligência Artificial e Arquiteto de Sistemas Agênticos',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title:
+      'Werner Jacob — Especialista em Inteligência Artificial & Agentes de IA',
+    description:
+      'Arquitetura de sistemas agênticos, RAG híbrido, MCP e automação em produção desde 2022.',
+    images: ['/og-werner.png'],
+  },
+};
+
+const personProfileSchema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'ProfilePage',
+      '@id': 'https://wernerpj1.github.io/#profilepage',
+      url: 'https://wernerpj1.github.io/',
+      name: 'Werner Jacob — Especialista em Inteligência Artificial & Arquitetura de Sistemas',
+      inLanguage: 'pt-BR',
+      mainEntity: {
+        '@id': 'https://wernerpj1.github.io/#person',
+      },
+    },
+    {
+      '@type': 'Person',
+      '@id': 'https://wernerpj1.github.io/#person',
+      name: 'Werner Jacob',
+      alternateName: 'Werner Purens Jacob',
+      jobTitle:
+        'Especialista em Inteligência Artificial & Arquiteto de Sistemas Agênticos',
+      description:
+        'Especialista em Inteligência Artificial construindo sistemas agênticos desde 2022 (LLMs locais, LlamaIndex, tool-calling, RAG híbrido, servidores MCP, binários Go em produção, clonagem neural de voz e capacitação executiva em IA).',
+      url: 'https://wernerpj1.github.io/',
+      image: 'https://wernerpj1.github.io/og-werner.png',
+      email: 'mailto:wernerpj1@gmail.com',
+      address: {
+        '@type': 'PostalAddress',
+        addressLocality: 'Curitiba',
+        addressRegion: 'PR',
+        addressCountry: 'BR',
+      },
+      sameAs: [
+        'https://github.com/wernerpj1',
+        'https://www.linkedin.com/in/werner-pj/',
+        'https://elux.insightmarketingdigital.com.br/',
+      ],
+      knowsAbout: [
+        'Inteligência Artificial Aplicada',
+        'Agentes Autônomos com LLM',
+        'Model Context Protocol (MCP)',
+        'RAG Híbrido (SQLite WAL/FTS5)',
+        'LlamaIndex',
+        'Go (Golang)',
+        'Python Machine Learning (Random Forest & Neural Networks)',
+        'Clonagem Neural de Voz (Qwen3-TTS & Gemini TTS)',
+        'Next.js & TypeScript',
+        'Infraestrutura Linux VPS & VMs Citrix',
+      ],
+    },
+  ],
 };
 
 export default function RootLayout({
@@ -61,6 +160,12 @@ export default function RootLayout({
       lang="pt-BR"
       className={`${archivoFont.variable} ${groteskFont.variable} ${monoFont.variable} ${sansFont.variable} ${handFont.variable}`}
     >
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(personProfileSchema) }}
+        />
+      </head>
       <body>{children}</body>
     </html>
   );

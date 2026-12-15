@@ -16,7 +16,7 @@ import WalkingRobotCompanion from '@/components/WalkingRobotCompanion';
 
 const CONTACT_EMAIL = 'wernerpj1@gmail.com';
 const WHATSAPP_URL =
-  'https://wa.me/5541988360982?text=Ol%C3%A1%20Werner%2C%20vi%20sua%20p%C3%A1gina%20interativa%20e%20gostaria%20de%20conversar!';
+  'https://wa.me/554188360982?text=Ol%C3%A1%20Werner%2C%20vi%20sua%20p%C3%A1gina%20interativa%20e%20gostaria%20de%20conversar!';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/werner-pj/';
 const GITHUB_URL = 'https://github.com/wernerpj1';
 const SCRAMBLE_GLYPHS = '░▒▓█<>/\\|_+#';
